@@ -5,13 +5,7 @@
 *.local
 **/node_modules/
 
-# Learner-created instances are standalone repositories, not Ship contents.
-OS Staff/*/
-OS Projects/*/
-OS Builder/*/
-OS Worktree/
-
-# Trạng thái hook freshness (sổ đối soát, cache) và plugin OMP cài trên máy học viên.
-OS Intelligence/.omp/state/
-OS Intelligence/.omp/plugins/
-OS Intelligence/.superpowers/
+# Trạng thái hook freshness (sổ đối soát, cache) và plugin OMP cài trên máy người dùng.
+.omp/state/
+.omp/plugins/
+.superpowers/
