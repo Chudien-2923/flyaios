@@ -105,7 +105,7 @@ test("tên đã xóa trong lịch sử phiên bản của spec không bị báo;
 
 // ------------------------------------------------------------ versions
 
-function versionFixture(v: { version: string; spec: string; specRow: string; instanceRow: string; changelog: string }) {
+function versionFixture(v: { version: string; spec: string; specRow: string; instanceRow: string; changelog: string; shipRelease?: string }) {
 	write("VERSION", `${v.version}\n`);
 	write("11-factory/specs/os-intelligence-starter-spec.md", `# Spec\n\n- **Phiên bản hiện hành:** V${v.spec}.\n`);
 	write("11-factory/specs/os-builder-app-starter-spec.md", "# Builder\n\n- Version: 0.2.0\n");
@@ -114,6 +114,7 @@ function versionFixture(v: { version: string; spec: string; specRow: string; ins
 		[
 			"# Registry",
 			"",
+			...(v.shipRelease ? [`- Ship release: V${v.shipRelease}.`, ""] : []),
 			"| OS | Version | Nguồn chính | Trạng thái |",
 			"| --- | --- | --- | --- |",
 			`| Intelligence | V${v.specRow} | [[11-factory/specs/os-intelligence-starter-spec]] | x |`,
@@ -147,6 +148,18 @@ test("VERSION không có mục CHANGELOG hoặc lệch spec → báo", () => {
 	const where = checkVersions(root).map(x => x.location);
 	expect(where).toContain("CHANGELOG.md");
 	expect(where).toContain("VERSION");
+});
+
+test("bản phát hành: VERSION là version phát hành, khớp `Ship release` trong registry → không báo lệch spec", () => {
+	versionFixture({ version: "2.0.0", spec: "0.2.3", specRow: "0.2.3", instanceRow: "2.0.0", changelog: "2.0.0", shipRelease: "2.0.0" });
+	expect(checkVersions(root)).toEqual([]);
+});
+
+test("bản phát hành: VERSION lệch `Ship release` → báo VERSION", () => {
+	versionFixture({ version: "2.0.1", spec: "0.2.3", specRow: "0.2.3", instanceRow: "2.0.1", changelog: "2.0.1", shipRelease: "2.0.0" });
+	const f = checkVersions(root);
+	expect(f.map(x => x.location)).toEqual(["VERSION"]);
+	expect(f[0].detail).toContain("Ship release V2.0.0");
 });
 
 // ------------------------------------------------------------ stale work + inbox

@@ -1,4 +1,4 @@
-// stale-checks v0.1.0 — source: OS Intelligence/11-factory/intelligence-runtime/stale-checks.ts
+// stale-checks v0.1.1 — source: OS Intelligence/11-factory/intelligence-runtime/stale-checks.ts
 // Các kiểm tra dấu hiệu Markdown bị cũ trong repo Intelligence. Chỉ báo, không sửa.
 // Thiết kế: OS Intelligence/03-work/intelligence-markdown-freshness/DESIGN.md §5.5.
 import { spawnSync } from "node:child_process";
@@ -164,13 +164,17 @@ export function checkVersions(main: string): Finding[] {
 	const findings: Finding[] = [];
 	const read = (rel: string) => readFileSync(join(main, rel), "utf8").normalize("NFC");
 	const version = existsSync(join(main, "VERSION")) ? read("VERSION").trim() : undefined;
-	const intelSpec = specVersion(read("11-factory/specs/os-intelligence-starter-spec.md"));
-	if (version && intelSpec && version !== intelSpec)
-		findings.push({ check: "version", location: "VERSION", detail: `VERSION ${version} ≠ spec Intelligence V${intelSpec}` });
+	const registry = read("11-factory/registry.md");
+	// Bản phát hành: gốc repo là Intelligence nhưng VERSION là version phát hành, ghi ở `- Ship release:` trong registry.
+	const shipRelease = /^-\s*Ship release:\s*V?(\d+\.\d+\.\d+)/m.exec(registry)?.[1];
+	const target = shipRelease ?? specVersion(read("11-factory/specs/os-intelligence-starter-spec.md"));
+	const label = shipRelease ? "Ship release" : "spec Intelligence";
+	if (version && target && version !== target)
+		findings.push({ check: "version", location: "VERSION", detail: `VERSION ${version} ≠ ${label} V${target}` });
 	if (version && !read("CHANGELOG.md").includes(`## [V${version}]`))
 		findings.push({ check: "version", location: "CHANGELOG.md", detail: `thiếu mục ## [V${version}]` });
 
-	const lines = read("11-factory/registry.md").split("\n");
+	const lines = registry.split("\n");
 	let instanceTable = false;
 	lines.forEach((line, i) => {
 		if (!line.startsWith("|")) {
