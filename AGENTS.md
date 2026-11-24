@@ -35,7 +35,7 @@ Hook `freshness` (chỉ chạy trong OMP) có thể chèn ẩn danh sách sessio
 
 Khi người dùng yêu cầu tạo Staff, Project hoặc Builder app, chủ động lấy thông tin đã có, chỉ hỏi phần thiếu ảnh hưởng cấu trúc hoặc kết quả. Lập implementation matrix, kiểm tra target chưa có dữ liệu, tạo nội dung thật theo spec, mở link/locator và chạy scenario phù hợp. Không chỉ copy một prompt chung hoặc tạo placeholder giả.
 
-`OS Staff/`, `OS Projects/` và `OS Builder/` là sibling container local. Mỗi repo con là standalone Git repository, bắt buộc có `README.md`, `VERSION` (Builder theo spec riêng), `CHANGELOG.md` cùng operating files, hook và Skill trong spec; tạo xong thì cập nhật [[11-factory/registry]] và [[11-factory/catalog]]. Yêu cầu tạo repo là approval cho `git init` + root commit local tại root repo con; không init/commit ở container hoặc parent Ship repository; remote/push cần người dùng duyệt riêng.
+`OS Staff/`, `OS Projects/` và `OS Builder/` là sibling container local. Mỗi repo con là standalone Git repository, bắt buộc có `README.md`, `VERSION` (Builder theo spec riêng), `CHANGELOG.md` cùng operating files, hook và Skill trong spec; tạo xong thì cập nhật [[11-factory/registry]] và [[11-factory/catalog]]. Yêu cầu tạo repo là approval cho `git init` + root commit local tại root repo con; không init/commit ở container hoặc đưa repo con vào repo Intelligence; remote/push cần người dùng duyệt riêng.
 
 ## Skills
 

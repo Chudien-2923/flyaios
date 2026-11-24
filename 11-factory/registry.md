@@ -1,6 +1,6 @@
-# AI OS Ecosystem Registry
+# FlyAIOS Registry
 
-- Ship release: V1.0.0.
+- Ship release: V2.0.0.
 - Root convention: sibling `OS Intelligence`, non-Git containers `OS Staff`/`OS Projects`/`OS Builder`, mỗi repo con là standalone repository.
 - Trạng thái là quan sát gần nhất; kiểm tra repo thật trước khi khẳng định hiện tại.
 
@@ -17,9 +17,9 @@
 
 | Type | ID | Locator from Intelligence root | Version | Last verification |
 | --- | --- | --- | --- | --- |
-| Staff | — | `../OS Staff/` | — | Container chỉ có `.gitkeep`; thư mục con bị parent Ship ignore |
-| Project | — | `../OS Projects/` | — | Container chỉ có `.gitkeep`; thư mục con bị parent Ship ignore |
-| Builder app | — | `../OS Builder/` | — | Container chỉ có `.gitkeep`; thư mục con bị parent Ship ignore |
+| Staff | — | `../OS Staff/` | — | Folder thường do Agent tạo khi cài; mỗi Staff/Project/app bên trong là Git repo riêng |
+| Project | — | `../OS Projects/` | — | Folder thường do Agent tạo khi cài; mỗi Staff/Project/app bên trong là Git repo riêng |
+| Builder app | — | `../OS Builder/` | — | Folder thường do Agent tạo khi cài; mỗi Staff/Project/app bên trong là Git repo riêng |
 
 Version metadata không chứng minh runtime. Sau khi tạo hoặc nâng instance, mở repo thật, chạy scenario liên quan rồi cập nhật bảng; không ghi `passed` từ file existence đơn thuần. Tạo, xóa hoặc đổi tên repo thì sửa dòng tương ứng trong [[11-factory/catalog]] cùng lượt.
 

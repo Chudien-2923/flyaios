@@ -79,7 +79,7 @@ const LEDGER = [".omp", "state", "reconciled.jsonl"];
 /**
  * `intelDir` là thư mục OS Intelligence (mặc định {@link INTEL_DIR}), không phải cwd tùy ý.
  * Root chính = checkout chính của repo chứa nó + vị trí của Intelligence trong repo đó: worktree và checkout
- * chính cho cùng kết quả; ở bản Ship, Intelligence là thư mục con của repo Ship nên root là thư mục con đó.
+ * chính cho cùng kết quả, dù Intelligence là gốc repo hay thư mục con của repo chứa nó.
  */
 export function resolveRoots(intelDir: string = INTEL_DIR): Roots {
 	const r = spawnSync(

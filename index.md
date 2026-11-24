@@ -1,6 +1,6 @@
 # OS Intelligence
 
-Chief of Staff AI, Second Brain và Factory của AI OS Ecosystem. Bắt đầu theo [[AGENTS]]; context cộng tác ở [[USER]].
+Chief of Staff AI, Second Brain và Factory của FlyAIOS. Bắt đầu theo [[AGENTS]]; context cộng tác ở [[USER]].
 
 ## Bắt đầu
 

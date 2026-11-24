@@ -25,7 +25,7 @@ let roots: Roots;
 
 beforeEach(() => {
 	tmp = realpathSync(mkdtempSync(join(tmpdir(), "session-ledger-")));
-	const ecosystem = join(tmp, "AI OS Ecosystem");
+	const ecosystem = join(tmp, "FlyAIOS");
 	roots = {
 		main: join(ecosystem, "OS Intelligence"),
 		ecosystem,
@@ -82,7 +82,7 @@ test("classifyCwd tách Intelligence, worktree, ngoài repo và repo khác", () 
 	expect(classifyCwd("/private/tmp/builder-sample", roots)).toBe("outside");
 	expect(classifyCwd(eco, roots)).toBe("outside");
 	expect(classifyCwd(join(eco, "OS Staff", "mia-content-writer"), roots)).toBeNull();
-	expect(classifyCwd(join(eco, "AI OS Ecosystem (ship)", "OS Intelligence"), roots)).toBeNull();
+	expect(classifyCwd(join(eco, "FlyAIOS (ship)", "OS Intelligence"), roots)).toBeNull();
 	expect(classifyCwd(join(eco, "OS Worktree", "mia-content-writer", "x"), roots)).toBeNull();
 	expect(classifyCwd(`${roots.main} copy`, roots)).toBeNull();
 });

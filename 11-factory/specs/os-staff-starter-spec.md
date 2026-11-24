@@ -250,7 +250,7 @@ V0.2.4 yêu cầu `AGENTS.md` của mọi Staff mới và Staff được nâng c
 ### 3.20. V0.2.14 — Danh bạ hệ sinh thái
 
 - **Nguồn quyết định:** người dùng yêu cầu mọi Staff, kể cả Staff tạo từ lâu, biết sự xuất hiện của Project trong `OS Projects` và app trong `OS Builder` do Intelligence tạo; chỉ khi làm việc mới đào sâu.
-- **Thay đổi:** Factory giữ danh bạ duy nhất [[11-factory/catalog]] (mỗi Staff/Project/app một dòng: ID, một câu mục đích, locator từ root AI OS Ecosystem). Staff copy `11-factory/shared-runtime/ecosystem-catalog.ts` vào `.omp/hooks/pre/`; hook tìm danh bạ bằng cách đi ngược thư mục cha (chạy được trong worktree), chèn một message ẩn đầu phiên, sau compaction và khi danh bạ đổi; bỏ dòng của chính Staff theo `- ID:`; thiếu danh bạ thì im lặng, không ghi file. `AGENTS.md` có một dòng hệ sinh thái cho harness không hook.
+- **Thay đổi:** Factory giữ danh bạ duy nhất [[11-factory/catalog]] (mỗi Staff/Project/app một dòng: ID, một câu mục đích, locator từ root FlyAIOS). Staff copy `11-factory/shared-runtime/ecosystem-catalog.ts` vào `.omp/hooks/pre/`; hook tìm danh bạ bằng cách đi ngược thư mục cha (chạy được trong worktree), chèn một message ẩn đầu phiên, sau compaction và khi danh bạ đổi; bỏ dòng của chính Staff theo `- ID:`; thiếu danh bạ thì im lặng, không ghi file. `AGENTS.md` có một dòng hệ sinh thái cho harness không hook.
 - **Hành vi:** danh bạ chỉ để biết; chưa có assignment thì Staff không chạy Gate, không đọc `brand/`, không sửa repo khác. Project mới/xóa chỉ cần Factory sửa dòng danh bạ, không sửa từng Staff.
 - **Không đổi:** Project Context Gate, `.omp/learning-loop.json` (rule brand vẫn theo vai từng Staff), learning loop, `/learn`, quyền.
 

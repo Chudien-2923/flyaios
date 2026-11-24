@@ -1,4 +1,4 @@
-# AI OS Ecosystem Factory
+# FlyAIOS Factory
 
 Factory là chức năng của OS Intelligence. Nó duy trì specs/version, tạo hoặc nâng cấp standalone Staff, Project và Builder app repositories, xử lý feedback và theo dõi compatibility.
 
@@ -31,12 +31,12 @@ Công cụ cần cài trên máy (OMP, Bun, Git, Orca, plugin, Browser Use, ph�
 
 Từ root `OS Intelligence`:
 
-- `../OS Staff/`, `../OS Projects/`, `../OS Builder/` — container tổ chức local; ban đầu chỉ có `.gitkeep`.
+- `../OS Staff/`, `../OS Projects/`, `../OS Builder/` — container tổ chức local: folder thường do Agent tạo khi cài.
 - Mỗi Staff/Project/app bên trong là một standalone Git repository với history, remote, approval và recovery độc lập.
 - `../OS Worktree/<repo>/<worktree>` — nơi đặt Git worktree khi cần; không tạo worktree cùng cấp với repo chính.
 - Intelligence giữ Factory, context chung, research, Playbook và Skills của Chief of Staff.
 
-Không tạo Staff/Project/app bên trong Intelligence, không init Git tại ba container và không dùng parent Ship repository để version dữ liệu của người dùng. Root `.gitignore` loại các thư mục con khỏi parent repository.
+Không tạo Staff/Project/app bên trong Intelligence và không init Git tại ba container. Repo con nằm ngoài repo Intelligence, nên repo Intelligence không chứa dữ liệu của chúng.
 
 ## Tạo repo từ prompt
 
@@ -56,7 +56,7 @@ Spec hoặc Ship release mới không tự nâng instance của người dùng. 
 
 - generic system behavior/spec/Skill/hook có thể nâng;
 - `USER`, context, work, research, repo con Staff/Project/app, assets và outputs phải giữ;
-- parent Ship ignore boundary không thay quyền hoặc history của repo con;
+- repo con nằm ngoài repo Intelligence nên Intelligence không track dữ liệu của chúng; quyền và history của repo con là riêng;
 - conflict hoặc breaking migration cần checkpoint và approval.
 
 Quy trình đầy đủ ở [[11-factory/release]].

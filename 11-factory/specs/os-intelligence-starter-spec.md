@@ -7,7 +7,7 @@
 - **Instance:** clean Ship instance; root resolve theo sibling folders, không hard-code đường dẫn máy.
 - **Compatibility hiện hành:** [[11-factory/specs/os-staff-starter-spec]] V0.2.16, [[11-factory/specs/os-projects-starter-spec]] V0.2.3, [[11-factory/specs/os-builder-app-starter-spec]] V0.2.2.
 
-> OS Intelligence là Chief of Staff AI của người dùng: hiểu người dùng, cùng nghiên cứu và phát triển ý tưởng, tích lũy tri thức, điều phối Staff, đồng thời thiết kế và duy trì AI OS Ecosystem.
+> OS Intelligence là Chief of Staff AI của người dùng: hiểu người dùng, cùng nghiên cứu và phát triển ý tưởng, tích lũy tri thức, điều phối Staff, đồng thời thiết kế và duy trì FlyAIOS.
 
 ## 1. Phạm vi và quyết định nền
 
@@ -442,7 +442,7 @@ Một mốc qua nhiều repo không atomic. Giữ contract Project commit trư�
 ### 14.1. Trạng thái Ship V1.0.0
 
 - Bốn lớp gồm OS Intelligence, OS Staff, OS Projects và OS Builder; Factory, Playbook và shared context thuộc Intelligence. Các container `OS Staff`/`OS Projects`/`OS Builder` chứa child instance là standalone repository.
-- Mọi Staff/Project mới có repository metadata `README.md`, `VERSION`, `CHANGELOG.md`; app Builder theo cấu trúc trong spec Builder; parent Ship ignore learner-created child directories.
+- Mọi Staff/Project mới có repository metadata `README.md`, `VERSION`, `CHANGELOG.md`; app Builder theo cấu trúc trong spec Builder; repo con nằm ngoài repo Intelligence, trong các container `../OS Staff/`, `../OS Projects/`, `../OS Builder/`.
 - Clean distribution không mang legacy Factory, USER, work, Staff, Project hoặc runtime history của người phát hành. Người dùng có thể làm việc trực tiếp với Staff/Project/app hoặc qua Intelligence.
 - Generic Orchestration dùng outcome contract, Progressive Context Gate, one-owner default, risk-based verification, worker continuity và Natural Gate Receipt; không đóng băng model/pricing/autocompact config riêng.
 - Hook OMP theo owner: `freshness` ở Intelligence; `learning-loop`, `/learn` và danh bạ ở Staff; `project-health` và danh bạ ở Project; `check-gate` và danh bạ ở Builder. Markdown giữ dữ liệu bền vững và đường làm thủ công cho harness khác.
