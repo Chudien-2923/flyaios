@@ -1,6 +1,24 @@
 # Lịch sử thay đổi
 
-Mọi thay đổi đáng kể của AI OS Ecosystem Ship được ghi tại đây. Ship dùng SemVer độc lập với version của OS Intelligence, Staff, Projects và Builder App.
+Mọi thay đổi đáng kể của FlyAIOS (trước V2.0.0 tên là AI OS Ecosystem Ship) được ghi tại đây. Ship dùng SemVer độc lập với version của OS Intelligence, Staff, Projects và Builder App.
+
+## [V2.0.0] — 2026-11-24
+
+### Đã thay đổi
+
+- Đổi tên thành **FlyAIOS**; repo GitHub đổi tên thành `flyaios` (link cũ tự chuyển hướng).
+- Bố cục mới: gốc repo chính là `OS Intelligence`. Repo không còn chứa `OS Staff`, `OS Projects`, `OS Builder`; Agent tạo ba folder này bên cạnh khi cài, mỗi Staff/Project/app trong đó là Git repo riêng.
+- README rút còn ba bước: tạo folder, mở Agent, dán một câu cài đặt. Bảng công cụ nền chuyển sang `INSTALL.md`.
+
+### Đã thêm
+
+- `INSTALL.md` cho AI Agent: kiểm folder (không cài đè, hỏi lại khi folder có file khác), kiểm công cụ (chỉ cài khi người dùng đồng ý), clone vào `OS Intelligence`, cài plugin, `baseline`, test; cập nhật theo tag phát hành có nhánh sao lưu; bảng chủ sở hữu file để xử lý xung đột.
+- Luật phát hành: từ V2.0.0, bản phát hành không sửa file của người dùng; mỗi bản ghi file dễ xung đột.
+
+### Nâng cấp
+
+- Không nâng tại chỗ từ V1.0.0: cài mới vào folder khác theo `INSTALL.md`.
+- File dễ xung đột khi cập nhật: không có (bản đầu tiên của bố cục mới).
 
 ## [V1.0.0] — 2026-11-20
 

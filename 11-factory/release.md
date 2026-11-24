@@ -1,8 +1,8 @@
-# AI OS Ecosystem Ship Release
+# FlyAIOS Release
 
-- Source version: V1.0.0
-- Updated: 2026-11-20
-- Distribution status: chuẩn bị phát hành; tag/GitHub Release V0.5.0 là latest cho tới khi V1.0.0 được publish
+- Source version: V2.0.0
+- Updated: 2026-11-24
+- Distribution status: phát hành công khai từ tag `v2.0.0` tại https://github.com/Chudien-2923/flyaios
 - Intelligence contract: V0.2.3
 - Staff contract: V0.2.16
 - Projects contract: V0.2.3
@@ -32,7 +32,7 @@ Version Ship độc lập với version bốn component. Một release phải gh
 | Security hoặc compatibility fix | Ưu tiên patch release |
 | USER, context, work, daily, meeting, private decision | Không copy |
 | Staff/Project instance, brand facts, assets, outputs | Không copy vào clean distribution |
-| Learner-created Staff/Project/app repositories | Giữ ngoài parent Ship tracking; mỗi child có standalone Git boundary |
+| Learner-created Staff/Project/app repositories | Nằm ngoài repo Intelligence, trong các container `../OS Staff/`, `../OS Projects/`, `../OS Builder/`; mỗi repo có Git riêng |
 | Runtime hook/script | Ship mã nguồn kèm test; chuỗi prompt và fixture dùng xưng hô trung tính, ví dụ giả |
 | Playbook/knowledge | Chỉ ship khi được chọn làm curriculum/public method và không chứa dữ liệu riêng |
 | Runtime IDs, transcript, absolute machine path, credentials | Không ship |
@@ -45,12 +45,13 @@ Version Ship độc lập với version bốn component. Một release phải gh
 4. Chạy privacy scan, mandatory inventory, wikilink/locator, Skill hash/symlink, `bun test` của runtime, learner-data ignore boundary và fresh prompt smoke cho tạo Staff/Project/app.
 5. Cập nhật release, registry và log; ghi migration notes cho learner instances.
 6. Không tự sửa bản learner đang dùng. Upgrade learner phải giữ `USER`, context, work, child Staff/Project repositories, assets và output; conflict/breaking change cần checkpoint cùng approval.
+7. Từ V2.0.0, bản phát hành không sửa file của người dùng theo [bảng chủ sở hữu file](../INSTALL.md#bảng-chủ-sở-hữu-file). Khi sửa file trộn thì không đụng vào dòng hay khối của người dùng. Mỗi mục CHANGELOG ghi "File dễ xung đột khi cập nhật".
 
 ## Fresh-install acceptance
 
-- Root có bốn product folders `OS Intelligence`, `OS Staff`, `OS Projects`, `OS Builder`; repository metadata gồm README, CHANGELOG, VERSION, `.gitignore` và Git metadata.
-- Fresh clone giữ `OS Staff`, `OS Projects`, `OS Builder` bằng `.gitkeep`; placeholder không phải instance data.
-- Root `.gitignore` loại learner-created child directories, `OS Worktree/`, sổ `OS Intelligence/.omp/state/` và plugin cài trên máy khỏi parent Ship nhưng không che `.gitkeep`.
+- Gốc repo là nội dung `OS Intelligence`: starter files, `README.md`, `INSTALL.md`, `CHANGELOG.md`, `VERSION`, `.gitignore`. Không có folder `OS Staff`, `OS Projects`, `OS Builder` hay `.gitkeep` trong repo.
+- Agent cài theo `INSTALL.md` vào `<folder chứa>/OS Intelligence` và tạo ba container `OS Staff`, `OS Projects`, `OS Builder` bên cạnh; chạy lại cài đặt trên folder đã cài thì chuyển sang cập nhật, không ghi đè.
+- `.gitignore` loại sổ `.omp/state/`, plugin cài trên máy `.omp/plugins/` và `.superpowers/`.
 - Intelligence có mandatory starter, clean USER/context/work/wiki/registry, danh bạ rỗng và hook `freshness` cài qua `.omp/hooks/pre/freshness.ts`.
 - Chín canonical Skills (`skill-creator`, `pre-compact`, `close`, `repo-reconcile`, ba Worktree Sync Skills, `io-map`, `learn`) cùng Claude adapters resolve về đúng realpath.
 - `bun test 11-factory` pass từ root `OS Intelligence`.
@@ -58,21 +59,19 @@ Version Ship độc lập với version bốn component. Một release phải gh
 - Fresh Intelligence session và Staff/Project first-use session hiển thị đúng JSONL path cùng exact resume command khi runtime hỗ trợ; resume command tải lại đúng thread.
 - Không có private names, brand data, machine-specific absolute paths, runtime IDs hoặc production artifacts.
 
-## Nâng cấp từ V0.5.0 lên V1.0.0
+## Nâng cấp lên V2.0.0
 
-V1.0.0 là major release. Không có bước nào ghi đè `USER`, context, work hay repo con của bạn; repo con không tự nâng.
-
-**Thay đổi chính:** thêm `OS Builder/`; Intelligence V0.2.2 → V0.2.3 (hook `freshness`, quy tắc một fact một nơi); Staff V0.2.4 → V0.2.16 (learning loop và `/learn` bằng hook, bộ nền plugin, Browser Use, danh bạ, sổ feedback brand, `io-map`); Projects V0.1.4 → V0.2.3 (Team Lead biên tập `brand/`, sổ `brand/feedback.md`, bộ nền công cụ); Builder App V0.2.2 mới; Ship chuyển sang ưu tiên Oh My Pi.
-
-1. **Giữ trạng thái hiện tại.** Trong bản Ship của bạn, commit mọi thay đổi chưa lưu (hoặc tạo một branch backup) trước khi lấy bản mới.
-2. **Lấy V1.0.0** từ remote gốc (`git fetch` rồi merge tag `v1.0.0` vào branch của bạn). File bạn sở hữu như `USER.md`, `10-context/`, `02-daily/`, nội dung `03-work/`, `07-wiki/`, `log.md` không bị bản mới sửa nội dung. Nếu có conflict ở `11-factory/registry.md`: lấy bảng component contracts của bản mới, giữ nguyên các dòng instance của bạn. Conflict ở file khác: giữ phần bạn tự thêm, lấy phần contract của bản mới; không chắc thì hỏi Intelligence lập bảng so sánh trước khi chọn.
-3. **Cài công cụ nền** theo README gốc (OMP, Bun, plugin Superpowers + Impeccable cho `OS Intelligence`, Browser Use + `bu-headless`; phần Builder chỉ khi cần).
-4. **Mở phiên OMP mới** tại `OS Intelligence`. Hook `freshness` chạy từ lượt đầu. Để không bị liệt kê toàn bộ session cũ trước ngày nâng cấp, chạy một lần: `bun 11-factory/intelligence-runtime/freshness-cli.ts baseline --since <YYYY-MM-DD của ngày nâng cấp>`.
-5. **Danh bạ:** thêm một dòng cho mỗi Staff/Project đang có vào `11-factory/catalog.md` để hook `ecosystem-catalog` của repo con nhận ra nhau.
-6. **Nâng repo con khi cần:** nhờ Intelligence nâng từng Staff hoặc Project theo spec mới (Staff §12, Projects §15). Projects đổi cách giữ brand nên cần checkpoint Git trước và bạn duyệt từng bước; repo nào chưa nâng vẫn chạy theo contract cũ.
-7. **Kiểm:** `bun test 11-factory` pass; phiên mới trả lời đúng `Session hiện tại`; `git status` của Ship không hiện repo con.
+V2.0.0 đổi tên thành FlyAIOS và đổi bố cục: gốc repo giờ chính là `OS Intelligence`. Không có đường nâng tại chỗ từ V1.0.0 trở về trước: cài mới vào một folder khác theo `INSTALL.md`. Cập nhật từ V2.0.0 trở đi làm theo mục "Cập nhật" trong `INSTALL.md`.
 
 ## Upgrade history
+
+### V2.0.0
+
+- Đổi tên AI OS Ecosystem Ship thành FlyAIOS; repo GitHub đổi tên thành `flyaios`.
+- Bố cục mới: gốc repo là `OS Intelligence`; bỏ ba container `.gitkeep` và các luật ignore repo con. Agent tạo container khi cài.
+- Thêm `INSTALL.md` cho Agent: cài mới có kiểm folder và công cụ, cập nhật theo tag phát hành có nhánh sao lưu, bảng chủ sở hữu file để xử lý xung đột.
+- README rút còn ba bước cài; bảng công cụ chuyển sang `INSTALL.md`. Luật phát hành mới: không sửa file của người dùng.
+- Component matrix giữ nguyên: Intelligence V0.2.3, Staff V0.2.16, Projects V0.2.3, Builder App V0.2.2.
 
 ### V1.0.0
 
