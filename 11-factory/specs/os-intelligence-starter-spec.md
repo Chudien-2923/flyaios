@@ -439,11 +439,11 @@ Một mốc qua nhiều repo không atomic. Giữ contract Project commit trư�
 
 ## 14. Hợp nhất và tương thích
 
-### 14.1. Trạng thái Ship V1.0.0
+### 14.1. Trạng thái Ship V2.0.0
 
 - Bốn lớp gồm OS Intelligence, OS Staff, OS Projects và OS Builder; Factory, Playbook và shared context thuộc Intelligence. Các container `OS Staff`/`OS Projects`/`OS Builder` chứa child instance là standalone repository.
 - Mọi Staff/Project mới có repository metadata `README.md`, `VERSION`, `CHANGELOG.md`; app Builder theo cấu trúc trong spec Builder; repo con nằm ngoài repo Intelligence, trong các container `../OS Staff/`, `../OS Projects/`, `../OS Builder/`.
-- Clean distribution không mang legacy Factory, USER, work, Staff, Project hoặc runtime history của người phát hành. Người dùng có thể làm việc trực tiếp với Staff/Project/app hoặc qua Intelligence.
+- Clean distribution không mang legacy Factory, USER, work, Staff, Project hoặc runtime history của người phát hành. Gốc repo phát hành là `OS Intelligence`; Agent cài theo `INSTALL.md` và tạo ba container bên cạnh. Người dùng có thể làm việc trực tiếp với Staff/Project/app hoặc qua Intelligence.
 - Generic Orchestration dùng outcome contract, Progressive Context Gate, one-owner default, risk-based verification, worker continuity và Natural Gate Receipt; không đóng băng model/pricing/autocompact config riêng.
 - Hook OMP theo owner: `freshness` ở Intelligence; `learning-loop`, `/learn` và danh bạ ở Staff; `project-health` và danh bạ ở Project; `check-gate` và danh bạ ở Builder. Markdown giữ dữ liệu bền vững và đường làm thủ công cho harness khác.
 - Skill `io-map` chỉ bật khi người dùng yêu cầu cho từng việc hoặc tiếp tục việc đã bật. Spec/plan ghi vào file theo dõi việc đúng owner, không tạo `docs/superpowers/`.

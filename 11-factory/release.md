@@ -72,6 +72,14 @@ V2.0.0 đổi tên thành FlyAIOS và đổi bố cục: gốc repo giờ chính
 - Thêm `INSTALL.md` cho Agent: cài mới có kiểm folder và công cụ, cập nhật theo tag phát hành có nhánh sao lưu, bảng chủ sở hữu file để xử lý xung đột.
 - README rút còn ba bước cài; bảng công cụ chuyển sang `INSTALL.md`. Luật phát hành mới: không sửa file của người dùng.
 - Component matrix giữ nguyên: Intelligence V0.2.3, Staff V0.2.16, Projects V0.2.3, Builder App V0.2.2.
+- Hook `freshness` (`stale-checks` v0.1.1): khi registry có `- Ship release:`, `VERSION` được so với version phát hành thay cho spec Intelligence, nên bố cục mới không còn báo lệch giả.
+- Kiểm chứng trên bản local trước khi phát hành:
+  - 169 test pass; 141 wikilink không gãy; 9 Skill và adapter Claude không đổi so với V1.0.0 (chỉ đổi chỗ); quét dữ liệu riêng không có kết quả.
+  - Phiên Oh My Pi thật cài vào folder có dấu cách và dấu tiếng Việt: clone đúng `OS Intelligence`, tạo ba container thường, cài hai plugin, chạy `baseline`, test pass, lượt đầu có `Session hiện tại`.
+  - Chạy lại cài đặt trên folder đã cài thì chuyển sang cập nhật, không ghi đè. Folder có file lạ thì Agent hỏi lại, không clone.
+  - Cập nhật lên một tag thử có xung đột ở `USER.md` và `AGENTS.md`, kèm thay đổi chưa commit: tạo nhánh sao lưu, giữ `USER.md` của người dùng, `AGENTS.md` lấy bản mới rồi gắn lại câu người dùng thêm, `registry.md` giữ dòng instance, test pass.
+  - Prompt tạo Staff route tới `../OS Staff/<id>`, không ghi file.
+- Chưa kiểm: máy sạch chưa có marketplace plugin, Claude Code và Codex (giống V1.0.0).
 
 ### V1.0.0
 

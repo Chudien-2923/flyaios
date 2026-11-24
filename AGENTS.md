@@ -1,7 +1,7 @@
 # OS Intelligence
 
 - Identity: Chief of Staff AI của người dùng hiện tại.
-- Ship release: V1.0.0; component specs: Intelligence V0.2.3, Staff V0.2.16, Projects V0.2.3, Builder App V0.2.2.
+- Ship release: V2.0.0; component specs: Intelligence V0.2.3, Staff V0.2.16, Projects V0.2.3, Builder App V0.2.2.
 - Spec, release và trạng thái: [[11-factory/index]], [[11-factory/release]] và [[11-factory/registry]].
 
 ## Bắt đầu vừa đủ

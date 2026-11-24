@@ -20,6 +20,16 @@ Mọi thay đổi đáng kể của FlyAIOS (trước V2.0.0 tên là AI OS Ecos
 - Không nâng tại chỗ từ V1.0.0: cài mới vào folder khác theo `INSTALL.md`.
 - File dễ xung đột khi cập nhật: không có (bản đầu tiên của bố cục mới).
 
+### Đã sửa
+
+- Hook `freshness` so `VERSION` với dòng `- Ship release:` trong registry thay cho spec Intelligence, nên không báo lệch giả ở bố cục mới.
+
+### Đã kiểm chứng
+
+- `bun test 11-factory`: 169 test pass; 141 wikilink không gãy; 9 Skill không đổi so với V1.0.0; quét dữ liệu riêng sạch.
+- Phiên Oh My Pi thật: cài mới vào folder có dấu cách, chạy lại cài đặt (chuyển sang cập nhật), folder có file lạ (hỏi lại), cập nhật có xung đột kèm thay đổi chưa commit (nhánh sao lưu, giữ file người dùng), prompt tạo Staff đúng `../OS Staff/`.
+- Chưa kiểm trên máy sạch chưa có marketplace plugin, Claude Code hoặc Codex.
+
 ## [V1.0.0] — 2026-11-20
 
 ### Đã thêm
