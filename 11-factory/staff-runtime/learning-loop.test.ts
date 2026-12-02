@@ -5,37 +5,35 @@ import {
 	brandIdsIn,
 	classifyOpenSessions,
 	closeInstruction,
-	countLines,
 	diffSnapshots,
 	excerptChunk,
 	formatInjection,
 	isCloseCommand,
 	isLoggable,
-	isTopicFile,
 	matchedKeyword,
 	matchKeywords,
+	MAX_SESSION_LESSONS,
 	messageKey,
 	newSessionLog,
-	normalizeVi,
 	parseBrandConfig,
 	parseSnapshot,
-	parseTopic,
+	planPromptLessons,
+	planToolLessons,
+	projectSlugsIn,
 	rankChunks,
-	readFrontmatter,
 	reconstructState,
 	renderTopicIndex,
 	REVIEWED_MARKER,
-	searchTerms,
 	serializeSnapshot,
 	setFrontmatter,
 	splitChunks,
-	splitExpired,
 	summarizeInjections,
 	truncateForInjection,
 } from "./learning-loop.ts";
+import { countLines, isTopicFile, normalizeVi, parseLessons, parseTopic, readFrontmatter, searchTerms, splitExpired } from "./recall.mjs";
 
 const HOUR = 3_600_000;
-const brandMau = { id: "brand-mau", keywords: ["brand-mau"], file: "x.md" };
+const brandMau = { id: "brand-mau", keywords: ["brandmau"], file: "x.md" };
 
 describe("lệnh chốt", () => {
 	test("nhận có dấu, không dấu, hoa thường và /chot", () => {
@@ -54,17 +52,17 @@ describe("lệnh chốt", () => {
 		expect(isLoggable("caption to hơn chút")).toBe(true);
 	});
 	test("đường dẫn dán vào không bị coi là slash command", () => {
-		expect(isLoggable("/tmp/a.mp4 dựng cái này")).toBe(true);
+		expect(isLoggable("/Users/learner/Desktop/a.mp4 dựng cái này")).toBe(true);
 		expect(isLoggable("/chot")).toBe(false);
 	});
 });
 
 describe("brand", () => {
 	test("khớp theo từ, không phân biệt hoa thường", () => {
-		expect(matchKeywords("làm video BRAND-MAU golf", [brandMau])).toEqual([brandMau]);
+		expect(matchKeywords("làm video BRANDMAU mùa hè", [brandMau])).toEqual([brandMau]);
 	});
 	test("không khớp khi chỉ là một phần của từ khác", () => {
-		expect(matchKeywords("brandMauo shop", [brandMau])).toEqual([]);
+		expect(matchKeywords("brandmauu shop", [brandMau])).toEqual([]);
 	});
 });
 
@@ -115,7 +113,7 @@ describe("chủ đề", () => {
 
 describe("lịch sử sửa memory", () => {
 	test("snapshot đọc/ghi được, kể cả đường dẫn có dấu cách", () => {
-		const snap = { "MEMORY.md": { hash: "a1", lines: 12 }, "../../OS Projects/t/brand/staff-lessons/mia-content-writer.md": { hash: "b2", lines: 3 } };
+		const snap = { "MEMORY.md": { hash: "a1", lines: 12 }, "../../OS Projects/t/brand/staff-lessons/mia.md": { hash: "b2", lines: 3 } };
 		expect(parseSnapshot(serializeSnapshot(snap))).toEqual(snap);
 		expect(parseSnapshot("")).toEqual({});
 	});
@@ -254,9 +252,9 @@ describe("tìm lại trong knowledge/ và jobs/", () => {
 		expect(splitChunks("x.md", text).map(chunk => chunk.heading)).toEqual(["A", "B"]);
 	});
 	test("nhận ra file nhắc brand nào để chắn brand khác", () => {
-		const brandMau = { id: "brand-mau", keywords: ["brand-mau"], file: "x.md" };
-		expect(brandIdsIn(normalizeVi("Job video brand-mau áo khoác"), [brandMau])).toEqual(["brand-mau"]);
-		expect(brandIdsIn(normalizeVi("Remotion render"), [brandMau])).toEqual([]);
+		const brand = { id: "brand-mau", keywords: ["brandmau"], file: "x.md" };
+		expect(brandIdsIn(normalizeVi("Job video BrandMau áo khoác"), [brand])).toEqual(["brand-mau"]);
+		expect(brandIdsIn(normalizeVi("Remotion render"), [brand])).toEqual([]);
 	});
 });
 
@@ -396,17 +394,17 @@ describe("config brand", () => {
 		expect(parseBrandConfig("{ hỏng")).toBeNull();
 		expect(parseBrandConfig('{"brands":[{"id":1}]}')).toBeNull();
 		expect(parseBrandConfig('{"brands":[]}')).toEqual([]);
-		expect(parseBrandConfig('{"brands":[{"id":"t","keywords":["brand-mau"],"file":"x.md"}]}')).toEqual([
-			{ id: "t", keywords: ["brand-mau"], file: "x.md" },
+		expect(parseBrandConfig('{"brands":[{"id":"t","keywords":["brandmau"],"file":"x.md"}]}')).toEqual([
+			{ id: "t", keywords: ["brandmau"], file: "x.md" },
 		]);
 	});
 
 	test("`context` tùy chọn phải là danh sách path không rỗng", () => {
-		expect(parseBrandConfig('{"brands":[{"id":"t","keywords":["brand-mau"],"file":"p.md","context":["g.md","v.md"]}]}')).toEqual([
-			{ id: "t", keywords: ["brand-mau"], file: "p.md", context: ["g.md", "v.md"] },
+		expect(parseBrandConfig('{"brands":[{"id":"t","keywords":["brandmau"],"file":"p.md","context":["g.md","v.md"]}]}')).toEqual([
+			{ id: "t", keywords: ["brandmau"], file: "p.md", context: ["g.md", "v.md"] },
 		]);
-		expect(parseBrandConfig('{"brands":[{"id":"t","keywords":["brand-mau"],"file":"p.md","context":"g.md"}]}')).toBeNull();
-		expect(parseBrandConfig('{"brands":[{"id":"t","keywords":["brand-mau"],"file":"p.md","context":[""]}]}')).toBeNull();
+		expect(parseBrandConfig('{"brands":[{"id":"t","keywords":["brandmau"],"file":"p.md","context":"g.md"}]}')).toBeNull();
+		expect(parseBrandConfig('{"brands":[{"id":"t","keywords":["brandmau"],"file":"p.md","context":[""]}]}')).toBeNull();
 	});
 });
 
@@ -417,7 +415,8 @@ describe("dựng lại state từ lịch sử phiên", () => {
 			msg({
 				memoryHash: "m1",
 				brandHashes: { t: "b1" },
-				topicHashes: { p: "t1" },
+				lessons: { "memory/p.md#1": "- bài p" },
+				reload: {},
 				reminded: true,
 				closePending: ["f"],
 				closeNudges: 1,
@@ -429,7 +428,8 @@ describe("dựng lại state từ lịch sử phiên", () => {
 		expect(state).toEqual({
 			memoryHash: "m1",
 			brandHashes: { t: "b1" },
-			topicHashes: { p: "t1" },
+			lessons: { "memory/p.md#1": "- bài p" },
+			reload: {},
 			reminded: true,
 			closePending: ["f"],
 			closeNudges: 1,
@@ -437,29 +437,29 @@ describe("dựng lại state từ lịch sử phiên", () => {
 			recallVersions: { k: "v1" },
 		});
 	});
-	test("sau compaction thì quên hash để chèn lại, giữ phần còn lại", () => {
+	test("sau compaction thì quên hash để chèn lại, chuyển dòng bài học đã giao sang chờ giao lại, giữ phần còn lại", () => {
 		const state = reconstructState([
-			msg({ memoryHash: "m1", brandHashes: { t: "b1" }, topicHashes: { p: "t1" }, reminded: true, closePending: [], closeNudges: 0, recalled: ["k#a"] }),
+			msg({ memoryHash: "m1", brandHashes: { t: "b1" }, lessons: { "memory/p.md#1": "- bài p" }, reload: { "memory/q.md#2": "- bài q" }, reminded: true, closePending: [], closeNudges: 0, recalled: ["k#a"] }),
 			{ type: "compaction" },
 		]);
 		expect(state.memoryHash).toBeUndefined();
 		expect(Object.keys(state.brandHashes)).toEqual(["t"]);
 		expect(state.brandHashes.t).not.toBe("b1");
-		expect(Object.keys(state.topicHashes)).toEqual(["p"]);
-		expect(state.topicHashes.p).not.toBe("t1");
+		expect(state.lessons).toEqual({});
+		expect(state.reload).toEqual({ "memory/q.md#2": "- bài q", "memory/p.md#1": "- bài p" });
 		expect(state.recallVersions).toEqual({});
 		expect(state.recalled).toEqual([]);
 		expect(state.reminded).toBe(true);
 	});
 	test("phiên mới chưa có gì", () => {
-		expect(reconstructState([])).toEqual({ brandHashes: {}, topicHashes: {}, reminded: false, closePending: [], closeNudges: 0, recalled: [], recallVersions: {} });
+		expect(reconstructState([])).toEqual({ brandHashes: {}, lessons: {}, reload: {}, reminded: false, closePending: [], closeNudges: 0, recalled: [], recallVersions: {} });
 	});
 });
 
 describe("chốt bài học với brand", () => {
 	test("brand không còn chờ người dùng duyệt: ghi ngay vào sổ feedback, không qua hộp pending của Intelligence", () => {
 		const text = closeInstruction([], {
-			brands: [{ id: "t", keywords: ["brand-mau"], file: "p/brand/feedback.md" }],
+			brands: [{ id: "t", keywords: ["brandmau"], file: "p/brand/feedback.md" }],
 			topics: [],
 			memoryLines: 1,
 			forgotten: "",
@@ -472,5 +472,106 @@ describe("chốt bài học với brand", () => {
 		expect(text).toContain("không cần người dùng duyệt");
 		expect(text).not.toContain("pending-rules");
 		expect(text).not.toContain("OS Intelligence gom");
+	});
+});
+
+describe("giao bài học chủ đề theo dòng", () => {
+	const TEXT = `---
+title: HyperFrames
+aliases: [hyperframes, heygen]
+---
+- 2026-11-18 · HeyGen chỉ dùng kho miễn phí credits 0 · khi: cần nhạc nền, hiệu ứng âm thanh; gọi HeyGen (heygen, music, sfx) · nguồn: "a"
+- 2026-11-18 · Không dùng Kokoro TTS vì chưa hỗ trợ tiếng Việt · khi: cần giọng đọc, lồng tiếng (tts, voiceover, kokoro) · nguồn: "b"
+`;
+	const store = (text = TEXT) => {
+		const topic = parseTopic("hyperframes.md", text);
+		return { topics: [topic], lessons: parseLessons("memory/hyperframes.md", text, topic, "2026-11-25") };
+	};
+	test("tin nhắn gọi tên chủ đề: giao các dòng của chủ đề; nhắc lại không giao thêm", () => {
+		const first = planPromptLessons("làm tiếp video hyperframes", store(), {}, {});
+		expect(first.add.map(lesson => lesson.lesson)).toEqual(["HeyGen chỉ dùng kho miễn phí credits 0", "Không dùng Kokoro TTS vì chưa hỗ trợ tiếng Việt"]);
+		expect(first.reasons[0]).toContain("chủ đề hyperframes");
+		const again = planPromptLessons("hyperframes tiếp", store(), first.delivered, {});
+		expect(again.add).toEqual([]);
+		expect(again.delivered).toEqual(first.delivered);
+	});
+	test("tin nhắn không gọi tên chủ đề vẫn nhận đúng dòng theo tình huống, không kéo dòng khác", () => {
+		const plan = planPromptLessons("tìm nhạc nền và hiệu ứng âm thanh cho video SaaS", store(), {}, {});
+		expect(plan.add.map(lesson => lesson.lesson)).toEqual(["HeyGen chỉ dùng kho miễn phí credits 0"]);
+	});
+	test("dòng đã giao bị sửa: thu hồi bản cũ, giao bản mới thay thế", () => {
+		const first = planPromptLessons("hyperframes", store(), {}, {});
+		const edited = store(TEXT.replace("kho miễn phí credits 0", "kho miễn phí credits 0, không mua gói"));
+		const plan = planPromptLessons("tiếp tục", edited, first.delivered, {});
+		expect(plan.revoked.map(item => item.line)).toEqual([TEXT.split("\n")[4]]);
+		expect(plan.add.map(lesson => lesson.lesson)).toEqual(["HeyGen chỉ dùng kho miễn phí credits 0, không mua gói"]);
+		expect(Object.keys(plan.delivered)).toHaveLength(2);
+	});
+	test("dòng đã giao bị xóa/hết hạn: thu hồi, không còn trong sổ đã giao", () => {
+		const first = planPromptLessons("hyperframes", store(), {}, {});
+		const expired = store(TEXT.replace('nguồn: "b"', 'nguồn: "b" · đến 2026-11-01'));
+		const plan = planPromptLessons("tiếp tục", expired, first.delivered, {});
+		expect(plan.revoked).toHaveLength(1);
+		expect(plan.revoked[0].line).toContain("Kokoro");
+		expect(plan.add).toEqual([]);
+		expect(Object.values(plan.delivered).some(line => line.includes("Kokoro"))).toBe(false);
+	});
+	test("sau compaction: dòng chờ giao lại được giao dù tin nhắn không khớp", () => {
+		const first = planPromptLessons("hyperframes", store(), {}, {});
+		const plan = planPromptLessons("tiếp tục", store(), {}, first.delivered);
+		expect(plan.add).toHaveLength(2);
+		expect(plan.reasons[0]).toContain("giao lại sau compaction");
+	});
+	test("trần cả phiên: đầy thì không giao thêm", () => {
+		const full = Object.fromEntries(Array.from({ length: MAX_SESSION_LESSONS }, (_, i) => [`memory/x.md#${i}`, `- x${i}`]));
+		const lessons = store().lessons.map(lesson => ({ ...lesson }));
+		const withFull = { topics: store().topics, lessons: [...lessons, ...Object.entries(full).map(([id, line]) => ({ ...lessons[0], id, line, slug: "x", file: "memory/x.md" }))] };
+		expect(planPromptLessons("hyperframes", withFull, full, {}).add).toEqual([]);
+		expect(planToolLessons("bash", { command: "npx hyperframes heygen music" }, withFull, full)).toEqual([]);
+	});
+	test("lệnh bash: đúng dòng liên quan; đã giao thì lần sau không lặp; lệnh không liên quan không có gì", () => {
+		const picked = planToolLessons("bash", { command: "npx hyperframes heygen music search corporate" }, store(), {});
+		expect(picked.map(lesson => lesson.lesson)).toEqual(["HeyGen chỉ dùng kho miễn phí credits 0"]);
+		expect(planToolLessons("bash", { command: "npx hyperframes heygen music search corporate" }, store(), { [picked[0].id]: picked[0].line })).toEqual([]);
+		expect(planToolLessons("bash", { command: "ls -la && git status" }, store(), {})).toEqual([]);
+	});
+	test("trần cả phiên tính cả dòng đang chờ giao trong lượt; dòng đang chờ vẫn dừng lệnh khác cùng lượt", () => {
+		const delivered = Object.fromEntries(Array.from({ length: MAX_SESSION_LESSONS - 1 }, (_, i) => [`memory/x.md#${i}`, `- x${i}`]));
+		const heygen = planToolLessons("bash", { command: "npx hyperframes heygen music" }, store(), delivered);
+		expect(heygen).toHaveLength(1);
+		const pending = { [heygen[0].id]: heygen[0].line };
+		expect(planToolLessons("bash", { command: "cài kokoro tts voiceover" }, store(), delivered, pending)).toEqual([]);
+		expect(planToolLessons("bash", { command: "heygen music generate" }, store(), delivered, pending).map(lesson => lesson.id)).toEqual([heygen[0].id]);
+	});
+});
+
+describe("chốt bài học chủ đề", () => {
+	test("đề xuất dòng chủ đề có `khi:`", () => {
+		const text = closeInstruction([], { brands: [], topics: [], memoryLines: 1, forgotten: "", expired: [], uncommitted: [] });
+		expect(text).toContain("· khi: <tình huống áp dụng>");
+	});
+
+	test("phiên worker: chỉ dẫn chốt cho Coordinator có quyền tự commit local hẹp và xử lý danh sách file rỗng", () => {
+		const emptyFiles = closeInstruction([], { brands: [], topics: [], memoryLines: 1, forgotten: "", expired: [], uncommitted: [] }, { isWorker: true });
+		expect(emptyFiles).toContain("Coordinator");
+		expect(emptyFiles).toContain("tự commit local hẹp");
+		expect(emptyFiles).toContain("không push");
+		expect(emptyFiles).toContain("chưa có nhật ký lượt trước");
+		const withFile = closeInstruction(["journal/sessions/2026-11-29-w.md"], { brands: [], topics: [], memoryLines: 1, forgotten: "", expired: [], uncommitted: [] }, { isWorker: true });
+		expect(withFile).toContain("journal/sessions/2026-11-29-w.md");
+	});
+});
+
+describe("cô lập Project slug cho jobs/ và isLoggable worker", () => {
+	test("trích xuất đúng Project slug từ OS Projects/<slug> và Project ID", () => {
+		expect(projectSlugsIn("Project ID: `brand-mau`\nLocator: ../../OS Projects/brand-mau/work/x")).toEqual(["brand-mau"]);
+		expect(projectSlugsIn("- **Project ID:** brand-alpha\nLiên quan: OS Projects/brand-beta")).toEqual(["brand-alpha", "brand-beta"]);
+		expect(projectSlugsIn("Tri thức kỹ thuật chung không gắn dự án")).toEqual([]);
+	});
+
+	test("worker /chot kèm nội dung duyệt vẫn được ghi nhật ký, /learn vẫn không bị ghi", () => {
+		expect(isLoggable("/chot duyệt 1: kiểm tra bóng đổ tiếp đất", true)).toBe(true);
+		expect(isLoggable("/chot", true)).toBe(false);
+		expect(isLoggable("/learn quy trình tạo carousel mới", true)).toBe(false);
 	});
 });

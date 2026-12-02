@@ -1,7 +1,7 @@
 // freshness-cli v0.1.0 — source: OS Intelligence/11-factory/intelligence-runtime/freshness-cli.ts
 // Dùng: bun 11-factory/intelligence-runtime/freshness-cli.ts <pending | check | mark <id> [--until ISO] [--note text] | baseline --since YYYY-MM-DD>
 import { baselineEntries, cacheFile, sessionsDir } from "./freshness";
-import { listSessions, loadThresholds, markSession, pendingSessions, readLedger, resolveRoots } from "./session-ledger";
+import { agyRegistryFile, listSessions, loadThresholds, markSession, pendingSessions, readLedger, resolveRoots } from "./session-ledger";
 import { runAllChecks } from "./stale-checks";
 
 const [command, ...args] = process.argv.slice(2);
@@ -12,7 +12,7 @@ const flag = (name: string) => {
 
 const now = new Date();
 const roots = resolveRoots();
-const all = () => listSessions(sessionsDir(), cacheFile(roots));
+const all = () => listSessions(sessionsDir(), cacheFile(roots), agyRegistryFile());
 
 switch (command) {
 	case "pending": {

@@ -1,4 +1,4 @@
-// create-app v0.2.2 — dựng repo Builder app mới theo Builder App Starter V0.2.2.
+// create-app v0.2.3 — dựng repo Builder app mới theo Builder App Starter V0.2.3.
 // Dùng: bun 11-factory/builder-runtime/create-app.ts --name <kebab> --purpose "<1–2 câu>" [--project "<locator>"] [--root <container>]
 // Không commit, không remote; kiểm chứng OMP + root commit do Intelligence làm theo spec.
 // Spec: OS Intelligence/11-factory/specs/os-builder-app-starter-spec.md
@@ -9,6 +9,7 @@ import { parseArgs } from "node:util";
 
 const HERE = import.meta.dir;
 const TEMPLATE = join(HERE, "template");
+const VIBE_CODING = join(HERE, "../../.agents/skills/vibe-coding");
 const MIN_NODE = [24, 22, 1];
 const REA_VERSION = "6.8.0";
 const PLUGINS = ["superpowers@superpowers-marketplace", "impeccable@impeccable", "logo-design@logo-design-skill", "ponytail@ponytail"];
@@ -51,6 +52,7 @@ const marketplaces = run("omp", ["plugin", "marketplace", "list"]);
 for (const id of MARKETPLACES) if (!new RegExp(`^\\s+${id}\\s`, "m").test(marketplaces)) fail(`thiếu marketplace "${id}" (omp plugin marketplace add …)`);
 const reaSkill = join(run("npm", ["root", "-g"]), "rea-agents/skills/reverse-engineer-anything");
 if (!existsSync(join(reaSkill, "SKILL.md"))) fail(`không tìm thấy Skill REA tại ${reaSkill}`);
+if (!existsSync(join(VIBE_CODING, "SKILL.md"))) fail(`không tìm thấy Skill vibe-coding canonical tại ${VIBE_CODING}`);
 
 // Dựng repo
 mkdirSync(target);
@@ -70,9 +72,10 @@ cpSync(join(TEMPLATE, "mcp.json"), join(target, ".omp/mcp.json"));
 cpSync(join(HERE, "check-gate.ts"), join(target, ".omp/hooks/pre/check-gate.ts"));
 cpSync(join(HERE, "../shared-runtime/ecosystem-catalog.ts"), join(target, ".omp/hooks/pre/ecosystem-catalog.ts"));
 cpSync(reaSkill, join(target, ".agents/skills/reverse-engineer-anything"), { recursive: true });
+cpSync(VIBE_CODING, join(target, ".agents/skills/vibe-coding"), { recursive: true });
 for (const plugin of PLUGINS) run("omp", ["plugin", "install", plugin, "--scope", "project"], target);
 
 console.log(`✔ Đã dựng ${target}`);
-console.log(`  Plugin: ${PLUGINS.join(", ")} (project scope); REA ${REA_VERSION} khai báo tắt; hook check-gate + ecosystem-catalog.`);
+console.log(`  Plugin: ${PLUGINS.join(", ")} (project scope); REA ${REA_VERSION} khai báo tắt; Skill vibe-coding; hook check-gate + ecosystem-catalog.`);
 console.log("  Nhớ thêm dòng app vào OS Intelligence/11-factory/catalog.md.");
 console.log("  Tiếp theo (Intelligence): kiểm chứng OMP theo spec §7, root commit local, đăng ký Orca.");

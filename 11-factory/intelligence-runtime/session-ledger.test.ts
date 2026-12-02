@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -25,7 +25,7 @@ let roots: Roots;
 
 beforeEach(() => {
 	tmp = realpathSync(mkdtempSync(join(tmpdir(), "session-ledger-")));
-	const ecosystem = join(tmp, "FlyAIOS");
+	const ecosystem = join(tmp, "FlyAIOS-cu");
 	roots = {
 		main: join(ecosystem, "OS Intelligence"),
 		ecosystem,
@@ -69,7 +69,7 @@ const opts = (extra: Partial<Parameters<typeof pendingSessions>[2]> = {}) => ({
 	...extra,
 });
 
-const LONG = "Người dùng đổi mục tiêu học: ưu tiên Business Analysis, bỏ hẳn Software Engineering, IELTS vẫn 6.5 nhé em.";
+const LONG = "Người dùng đổi mục tiêu dự án: ưu tiên kênh video ngắn cho nhóm khách hàng doanh nghiệp nhỏ và dừng hướng cũ.";
 
 // ------------------------------------------------------------ classifyCwd
 
@@ -81,10 +81,24 @@ test("classifyCwd tách Intelligence, worktree, ngoài repo và repo khác", () 
 	expect(classifyCwd("/tmp", roots)).toBe("outside");
 	expect(classifyCwd("/private/tmp/builder-sample", roots)).toBe("outside");
 	expect(classifyCwd(eco, roots)).toBe("outside");
-	expect(classifyCwd(join(eco, "OS Staff", "mia-content-writer"), roots)).toBeNull();
+	expect(classifyCwd(join(eco, "OS Staff", "mia"), roots)).toBeNull();
 	expect(classifyCwd(join(eco, "FlyAIOS (ship)", "OS Intelligence"), roots)).toBeNull();
-	expect(classifyCwd(join(eco, "OS Worktree", "mia-content-writer", "x"), roots)).toBeNull();
+	expect(classifyCwd(join(eco, "OS Worktree", "mia", "x"), roots)).toBeNull();
 	expect(classifyCwd(`${roots.main} copy`, roots)).toBeNull();
+});
+
+test("classifyCwd nhận cwd cũ khi root được đổi tên và để lại symlink ở đường cũ", () => {
+	const renamed = join(tmp, "FlyAIOS");
+	renameSync(roots.ecosystem, renamed);
+	symlinkSync(renamed, roots.ecosystem);
+	const old = roots.ecosystem;
+	const now = resolveRoots(join(renamed, "OS Intelligence"));
+	mkdirSync(join(renamed, "OS Staff", "mia"), { recursive: true });
+	expect(classifyCwd(join(old, "OS Intelligence", "03-work"), now)).toBe("intel");
+	expect(classifyCwd(join(old, "OS Staff", "mia"), now)).toBeNull();
+	// Repo con đã bị xóa: vẫn thuộc hệ sinh thái nhờ tổ tiên còn tồn tại.
+	expect(classifyCwd(join(old, "OS Staff", "staff-da-xoa"), now)).toBeNull();
+	expect(classifyCwd(old, now)).toBe("outside");
 });
 
 test("resolveRoots từ worktree trả về checkout chính", () => {
@@ -103,7 +117,7 @@ test("resolveRoots từ worktree trả về checkout chính", () => {
 	expect(resolveRoots(roots.main)).toEqual(roots);
 });
 
-test("resolveRoots khi Intelligence là thư mục con của repo cha (bản Ship)", () => {
+test("resolveRoots khi Intelligence là thư mục con của repo cha", () => {
 	const ship = roots.ecosystem;
 	const git = (...args: string[]) => {
 		const r = spawnSync("git", args, { cwd: ship, encoding: "utf8" });
@@ -207,7 +221,7 @@ test("không receipt thì chờ; câu ngắn sau receipt không làm hiện lạ
 	writeSession("short", "/tmp", [
 		{ role: "user", text: LONG, at: at(300) },
 		{ role: "assistant", text: "READY TO CLOSE", at: at(299) },
-		{ role: "user", text: "OKe commit đi nhé", at: at(298) },
+		{ role: "user", text: "OK commit đi", at: at(298) },
 	]);
 	writeSession("long", "/tmp", [
 		{ role: "user", text: "chốt", at: at(300) },
@@ -222,7 +236,7 @@ test("sổ đối soát, file đang hoạt động, session hiện tại, worktr
 	writeSession("busy", "/tmp", [{ role: "user", text: LONG, at: at(300) }], 10);
 	const current = writeSession("current", "/tmp", [{ role: "user", text: LONG, at: at(300) }]);
 	writeSession("wt", join(roots.worktreeBase, "x"), [{ role: "user", text: LONG, at: at(300) }]);
-	writeSession("staff", join(roots.ecosystem, "OS Staff", "mia-content-writer"), [{ role: "user", text: LONG, at: at(300) }]);
+	writeSession("staff", join(roots.ecosystem, "OS Staff", "mia"), [{ role: "user", text: LONG, at: at(300) }]);
 	writeSession("nouser", "/tmp", [{ role: "assistant", text: "x", at: at(300) }]);
 	markSession(roots.main, { id: "id-marked", until: at(300), at: NOW.toISOString(), note: "test" });
 	expect(pendingIds({ currentFile: current, worktreeExists: () => true })).toEqual([]);
@@ -234,6 +248,68 @@ test("pending sắp cũ → mới và bỏ qua session sub-agent ở thư mục 
 	writeSession("old", "/tmp", [{ role: "user", text: "a", at: at(400) }]);
 	writeSession("sub", "/tmp", [{ role: "user", text: "task", at: at(300) }], 120, "sessions/-x/parent");
 	expect(pendingIds()).toEqual(["id-old", "id-new"]);
+});
+
+/** Phiên Antigravity CLI do agy-bridge ghi sổ: transcript dạng step của agy, `cwd` lấy từ sổ. */
+function writeAgySession(id: string, cwd: string, steps: { type: string; text: string; at: string }[], idleMinutes = 120): string {
+	const logs = join(tmp, "agy", id, ".system_generated", "logs");
+	mkdirSync(logs, { recursive: true });
+	const transcript = join(logs, "transcript.jsonl");
+	const lines = steps.map((step, index) =>
+		JSON.stringify({
+			step_index: index,
+			type: step.type,
+			source: step.type === "USER_INPUT" ? "USER_EXPLICIT" : "MODEL",
+			created_at: step.at,
+			content: step.type === "USER_INPUT" ? `<USER_REQUEST>\n${step.text}\n</USER_REQUEST>\n<ADDITIONAL_METADATA>\nx\n</ADDITIONAL_METADATA>` : step.text,
+		}),
+	);
+	writeFileSync(transcript, `${lines.join("\n")}\n`);
+	const t = new Date(NOW.getTime() - idleMinutes * MIN);
+	utimesSync(transcript, t, t);
+	const registry = join(tmp, "agy", "sessions.jsonl");
+	writeFileSync(registry, `${JSON.stringify({ conversationId: id, cwd, started: steps[0]?.at, transcript })}\n`, { flag: "a" });
+	return registry;
+}
+
+test("phiên agy vào sổ đối soát: chưa receipt thì chờ, có READY TO CLOSE thì đã đối soát; thiếu sổ agy vẫn an toàn", () => {
+	// Máy chỉ dùng OMP (không có file sessions.jsonl của agy): không lỗi, trả đúng phiên OMP.
+	writeSession("omp-only", roots.main, [{ role: "user", text: LONG, at: at(350) }]);
+	expect(listSessions(join(tmp, "sessions"), undefined, join(tmp, "agy-khong-ton-tai", "sessions.jsonl")).map(s => s.id)).toEqual(["id-omp-only"]);
+
+	writeAgySession("agy-open", roots.main, [{ type: "USER_INPUT", text: LONG, at: at(300) }]);
+	const registry = writeAgySession("agy-done", roots.main, [
+		{ type: "USER_INPUT", text: LONG, at: at(300) },
+		{ type: "PLANNER_RESPONSE", text: "Đã lưu.\n\nREADY TO CLOSE", at: at(299) },
+	]);
+	const all = listSessions(join(tmp, "sessions"), undefined, registry);
+	const open = all.find(s => s.id === "agy-open");
+	expect(open?.harness).toBe("agy");
+	expect(open?.userMessages).toBe(1);
+	expect(open?.title).toBe(LONG.slice(0, 80));
+	expect(pendingSessions(all, readLedger(roots.main), opts()).map(s => s.id)).toEqual(["id-omp-only", "agy-open"]);
+});
+
+test("phiên agy có PLANNER_RESPONSE bị cắt trong transcript.jsonl vẫn tìm thấy READY TO CLOSE trong transcript_full.jsonl và dedupe dòng trùng trong sessions.jsonl", () => {
+	const registry = writeAgySession("agy-trunc", roots.main, [
+		{ type: "USER_INPUT", text: LONG, at: at(300) },
+		{ type: "PLANNER_RESPONSE", text: "Đầu... <truncated 5000 bytes> ...Cuối", at: at(299) },
+	]);
+	const dir = join(tmp, "agy", "agy-trunc", ".system_generated", "logs");
+	writeFileSync(
+		join(dir, "transcript_full.jsonl"),
+		[
+			JSON.stringify({ step_index: 0, type: "USER_INPUT", source: "USER_EXPLICIT", created_at: at(300), content: `<USER_REQUEST>\n${LONG}\n</USER_REQUEST>` }),
+			JSON.stringify({ step_index: 1, type: "PLANNER_RESPONSE", created_at: at(299), content: "Đầu...\nREADY TO CLOSE\n...Cuối" }),
+		].join("\n") + "\n",
+	);
+	const t = new Date(NOW.getTime() - 120 * MIN);
+	utimesSync(join(dir, "transcript_full.jsonl"), t, t);
+	// Ghi đúp dòng vào sessions.jsonl
+	writeFileSync(registry, readFileSync(registry, "utf8"), { flag: "a" });
+	const all = listSessions(join(tmp, "sessions"), undefined, registry);
+	expect(all.filter(s => s.id === "agy-trunc").length).toBe(1);
+	expect(pendingSessions(all, readLedger(roots.main), opts()).map(s => s.id)).toEqual([]);
 });
 
 test("markSession hai lần cùng id giữ until lớn nhất", () => {

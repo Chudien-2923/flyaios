@@ -1,7 +1,7 @@
-// session-ledger v0.1.1 — source: OS Intelligence/11-factory/intelligence-runtime/session-ledger.ts
-// Đọc transcript OMP cấp đầu (`~/.omp/agent/sessions/<dir>/*.jsonl`), xác định session thuộc Intelligence
+// session-ledger v0.1.3 — source: OS Intelligence/11-factory/intelligence-runtime/session-ledger.ts
+// Đọc transcript OMP cấp đầu (`~/.omp/agent/sessions/<dir>/*.jsonl`) và phiên Antigravity CLI do agy-bridge ghi sổ
+// (`~/.gemini/antigravity-cli/omp-bridge/sessions.jsonl`), xác định session thuộc Intelligence
 // còn chưa được đối soát, và giữ sổ đối soát ngoài Git (`<root chính>/.omp/state/reconciled.jsonl`).
-// Thiết kế: OS Intelligence/03-work/intelligence-markdown-freshness/DESIGN.md §5.2, §5.6.
 import { spawnSync } from "node:child_process";
 import {
 	appendFileSync,
@@ -14,6 +14,7 @@ import {
 	statSync,
 	writeFileSync,
 } from "node:fs";
+import { homedir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -58,6 +59,8 @@ export type SessionSummary = {
 	receiptAt?: string;
 	/** Mọi tin thật của người dùng: thời điểm + số ký tự (plain data để cache được). */
 	userTail: { at: string; chars: number }[];
+	/** Phiên Antigravity CLI (agy); không có = phiên OMP. */
+	harness?: "agy";
 };
 
 export type LedgerEntry = { id: string; until: string; at: string; note: string };
@@ -98,13 +101,37 @@ export function resolveRoots(intelDir: string = INTEL_DIR): Roots {
 
 const isUnder = (path: string, base: string) => path === base || path.startsWith(base + sep);
 
-export function classifyCwd(cwd: string, roots: Roots): Scope | null {
-	const path = cwd.length > 1 && cwd.endsWith(sep) ? cwd.slice(0, -1) : cwd;
+function scopeOf(path: string, roots: Roots): Scope | null {
 	if (isUnder(path, roots.main)) return "intel";
 	if (isUnder(path, roots.worktreeBase)) return "intel-worktree";
 	if (path === roots.ecosystem) return "outside";
 	if (isUnder(path, roots.ecosystem)) return null;
 	return "outside";
+}
+
+/** realpath của tổ tiên gần nhất còn tồn tại + phần đuôi: cwd ghi theo đường cũ vẫn khớp root sau khi root đổi tên và để symlink ở đường cũ. */
+function canonicalPath(path: string): string {
+	let head = path;
+	const tail: string[] = [];
+	while (!existsSync(head)) {
+		const parent = dirname(head);
+		if (parent === head) return path;
+		tail.unshift(basename(head));
+		head = parent;
+	}
+	try {
+		return join(realpathSync(head), ...tail);
+	} catch {
+		return path;
+	}
+}
+
+export function classifyCwd(cwd: string, roots: Roots): Scope | null {
+	const path = cwd.length > 1 && cwd.endsWith(sep) ? cwd.slice(0, -1) : cwd;
+	const scope = scopeOf(path, roots);
+	if (scope !== "outside") return scope;
+	const canonical = canonicalPath(path);
+	return canonical === path ? scope : scopeOf(canonical, roots);
 }
 
 function textOf(content: unknown): string {
@@ -178,6 +205,58 @@ export function summarizeSession(
 	};
 }
 
+/** Sổ phiên agy do agy-bridge ghi (Orca không ghi `cwd` cho phiên agy nên phải lấy từ đây). */
+export function agyRegistryFile(): string {
+	return join(homedir(), ".gemini", "antigravity-cli", "omp-bridge", "sessions.jsonl");
+}
+
+type AgyRecord = { conversationId: string; cwd: string; started: string; transcript: string };
+
+/** Transcript agy: mỗi dòng là một step (`USER_INPUT` của người dùng bọc trong `<USER_REQUEST>`, `PLANNER_RESPONSE` của model). Ưu tiên đọc `transcript_full.jsonl` cùng thư mục để không mất `READY TO CLOSE`/`COMPACT` khi `transcript.jsonl` bị cắt giữa. */
+export function summarizeAgySession(record: AgyRecord, stat: Stats): SessionSummary | null {
+	let raw: string;
+	try {
+		const full = join(dirname(record.transcript), "transcript_full.jsonl");
+		raw = readFileSync(existsSync(full) ? full : record.transcript, "utf8");
+	} catch {
+		return null;
+	}
+	let title: string | undefined;
+	let receiptAt: string | undefined;
+	const userTail: SessionSummary["userTail"] = [];
+	for (const line of raw.split("\n")) {
+		if (!line.trim()) continue;
+		let step: { type?: unknown; source?: unknown; created_at?: unknown; content?: unknown } | null;
+		try {
+			step = JSON.parse(line);
+		} catch {
+			continue;
+		}
+		if (!step || typeof step !== "object" || typeof step.created_at !== "string" || typeof step.content !== "string") continue;
+		if (step.type === "USER_INPUT" && step.source === "USER_EXPLICIT") {
+			const text = (/<USER_REQUEST>\n?([\s\S]*?)\n?<\/USER_REQUEST>/.exec(step.content)?.[1] ?? step.content).trim();
+			if (!text) continue;
+			title ??= text.split("\n")[0].slice(0, 80);
+			userTail.push({ at: step.created_at, chars: text.length });
+		} else if (step.type === "PLANNER_RESPONSE" && RECEIPT.test(step.content) && (!receiptAt || step.created_at > receiptAt)) receiptAt = step.created_at;
+	}
+	const startedAt = typeof record.started === "string" && record.started ? record.started : (userTail[0]?.at ?? "");
+	return {
+		id: record.conversationId,
+		file: record.transcript,
+		cwd: record.cwd,
+		title,
+		startedAt,
+		mtimeMs: stat.mtimeMs,
+		size: stat.size,
+		userMessages: userTail.length,
+		lastUserAt: userTail.reduce<string | undefined>((max, m) => (!max || m.at > max ? m.at : max), undefined),
+		receiptAt,
+		userTail,
+		harness: "agy",
+	};
+}
+
 export function charsAfter(s: SessionSummary, since: string): number {
 	return s.userTail.reduce((sum, m) => (m.at > since ? sum + m.chars : sum), 0);
 }
@@ -193,15 +272,15 @@ function readJson<T>(file: string | undefined, fallback: T): T {
 	}
 }
 
-/** Chỉ transcript cấp đầu: session sub-agent nằm ở thư mục con và bị bỏ qua. */
-export function listSessions(sessionsDir: string, cacheFile?: string): SessionSummary[] {
+/** Chỉ transcript cấp đầu: session sub-agent nằm ở thư mục con và bị bỏ qua. `agyRegistry`: thêm phiên agy từ sổ của agy-bridge. */
+export function listSessions(sessionsDir: string, cacheFile?: string, agyRegistry?: string): SessionSummary[] {
 	let dirs: string[];
 	try {
 		dirs = readdirSync(sessionsDir, { withFileTypes: true })
 			.filter(d => d.isDirectory())
 			.map(d => join(sessionsDir, d.name));
 	} catch {
-		return [];
+		dirs = [];
 	}
 	const cache = readJson<Cache>(cacheFile, {});
 	const next: Cache = {};
@@ -234,6 +313,35 @@ export function listSessions(sessionsDir: string, cacheFile?: string): SessionSu
 			next[file] = summary;
 			out.push(summary);
 		}
+	}
+	const seenAgy = new Set<string>();
+	for (const line of agyRegistry && existsSync(agyRegistry) ? readFileSync(agyRegistry, "utf8").split("\n") : []) {
+		let record: AgyRecord;
+		try {
+			record = JSON.parse(line);
+		} catch {
+			continue;
+		}
+		if (!record || typeof record.transcript !== "string" || typeof record.cwd !== "string" || typeof record.conversationId !== "string") continue;
+		if (seenAgy.has(record.conversationId)) continue;
+		seenAgy.add(record.conversationId);
+		let stat: Stats;
+		try {
+			const full = join(dirname(record.transcript), "transcript_full.jsonl");
+			stat = statSync(existsSync(full) ? full : record.transcript);
+		} catch {
+			continue;
+		}
+		const hit = cache[record.transcript];
+		let summary: SessionSummary | null;
+		if (hit && hit.mtimeMs === stat.mtimeMs && hit.size === stat.size) summary = hit;
+		else {
+			summary = summarizeAgySession(record, stat);
+			changed = true;
+		}
+		if (!summary) continue;
+		next[record.transcript] = summary;
+		out.push(summary);
 	}
 	if (cacheFile && (changed || Object.keys(cache).length !== Object.keys(next).length)) {
 		try {

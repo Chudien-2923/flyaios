@@ -7,6 +7,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import {
+	agyRegistryFile,
 	classifyCwd,
 	concurrentSessions,
 	type LedgerEntry,
@@ -148,7 +149,7 @@ export function createFreshnessHook(deps: HookDeps): (pi: ExtensionAPI) => void 
 
 export default createFreshnessHook({
 	roots: () => resolveRoots(),
-	sessions: roots => listSessions(sessionsDir(), cacheFile(roots)),
+	sessions: roots => listSessions(sessionsDir(), cacheFile(roots), agyRegistryFile()),
 	checks: runAllChecks,
 	now: () => new Date(),
 });
