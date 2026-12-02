@@ -1,7 +1,7 @@
 # OS Staff Starter Spec
 
-- **Phiên bản hiện hành:** V0.2.16.
-- **Trạng thái:** V0.2.16 thêm Skill `io-map` (§3.22): khung Input/Output kèm bản đồ Excalidraw cập nhật sau mỗi quyết định hoặc đổi bước, chỉ bật khi người dùng cho phép cho từng việc. V0.2.15 thay hộp `pending-rules` bằng sổ feedback `brand/feedback.md`: Staff ghi feedback brand ngay khi người dùng nói (mức `gợi ý`/`dứt khoát`), không qua duyệt; Team Lead của Project tổng hợp (§3.21, OS Projects V0.2.1). V0.2.14 thêm hook danh bạ hệ sinh thái `ecosystem-catalog` (§3.20) để mọi Staff biết Staff/Project/app Builder đang có. V0.2.13 bổ sung Browser Use (Skill/CLI + đường headless cô lập, §3.19) vào bộ nền Staff mới, bên cạnh Impeccable + Superpowers project-scoped (§3.18). Instance/evidence tại [[11-factory/registry]]. Không suy cài đặt là đã kiểm mọi nghiệp vụ/hook/đa harness.
+- **Phiên bản hiện hành:** V0.2.19.
+- **Trạng thái:** V0.2.19 khép vòng học & đúc Skill trong phiên điều phối Orca (§3.25): `recall.mjs` v0.3.1 thêm `stripOrcaEnvelope` bóc vỏ bao Orca lượt 1 (`=== TASK ===`) và mail lượt 2+ (`──── From: ... ────`), `learning-loop.ts` v0.3.1 dùng nội dung đã bóc cho log/recall/lesson delivery/`/chot`, tắt nhắc `stale` trong phiên worker, cô lập `/chot` chỉ xét phiên hiện tại và cô lập `jobs/` theo Project ID/slug kể cả khi `brands: []`; `learn.ts` v0.2.10 nhận `/learn` trong vỏ bao Orca, mở thẩm quyền duyệt bài học & Skill nghề cho Coordinator (Team Lead / OS Intelligence) theo 4 hàng rào + quyền Staff tự commit local hẹp cho riêng vòng học (tuyệt đối không push). Kế thừa V0.2.18 (§3.24): `learning-loop` v0.3.0 + `scripts/recall.mjs` giao bài học chủ đề theo dòng đúng lúc (`khi:`). Lưu ý: V0.2.17 (§3.23, tích hợp bảng việc Jira) không thuộc bản Ship V2.1.0. Kế thừa V0.2.16 (§3.22): Skill `io-map`. Kế thừa V0.2.15 (§3.21): sổ feedback `brand/feedback.md` ghi ngay, Team Lead tổng hợp. Kế thừa V0.2.14 (§3.20): hook danh bạ `ecosystem-catalog`. Kế thừa V0.2.12–V0.2.13 (§§3.18–3.19): Impeccable + Superpowers project-scoped, Browser Use qua `bu-headless` cô lập. Instance/evidence tại [[11-factory/registry]]. Không suy cài đặt là đã kiểm mọi nghiệp vụ/hook/đa harness.
 - **Ngày ghi nhận:** theo lịch sử phiên bản tại §3.
 - **Nơi duy trì:** OS Intelligence `11-factory/specs/os-staff-starter-spec.md`.
 - **Mục đích:** Lưu quyết định thiết kế, hành trình phát triển spec và tiêu chuẩn để tạo các nhân viên AI độc lập.
@@ -10,7 +10,9 @@
 - **Bổ sung từ V0.2.13:** mọi Staff tạo mới phải có Browser Use discover được, CLI và wrapper `bu-headless` khả dụng; dùng lại dependency global đã có, không cài trùng, không gắn Chrome cá nhân. Hai plugin ở §3.18 vẫn bắt buộc.
 - **Bổ sung từ V0.2.14:** mọi Staff (mới và cũ đã nâng) có `.omp/hooks/pre/ecosystem-catalog.ts`, chèn danh bạ `11-factory/catalog.md` chỉ để biết; Gate và brand config không đổi.
 - **Bổ sung từ V0.2.15:** feedback brand vào sổ `brand/feedback.md` của Project ngay khi nhận (§3.21); hook `learning-loop` v0.2.15; config `file` trỏ sổ mới.
-- **Bổ sung từ V0.2.16:** mọi Staff (mới và cũ) có Skill `io-map` tại `skills/io-map/` (§3.22).
+- **Bổ sung từ V0.2.16:** mọi Staff (mới và cũ đã nâng) có Skill `io-map` tại `skills/io-map/` (§3.22).
+- **Bổ sung từ V0.2.18:** Staff tạo mới cài `learning-loop` + `scripts/recall.mjs` giao bài học chủ đề theo dòng đúng lúc với `khi:` (§3.24); Staff cũ chỉ nâng khi người dùng yêu cầu.
+- **Bổ sung từ V0.2.19:** `recall.mjs` v0.3.1 + `learning-loop.ts` v0.3.1 + `learn.ts` v0.2.10 (§3.25) — bóc vỏ bao Orca lượt 1 & 2+, cô lập `/chot` và `jobs/` giữa các Project, mở quyền Coordinator (Team Lead / OS Intelligence) tự chủ chốt bài học & đúc Skill theo 4 hàng rào cùng quyền Staff tự commit local hẹp cho riêng vòng học (tuyệt đối không push).
 
 > Nhân viên tồn tại liên tục qua các file trong repo. Session là một lần nhân viên làm việc. Harness có thể thay đổi mà không làm mất phần tri thức và trạng thái đã được lưu đúng cách.
 
@@ -270,6 +272,27 @@ V0.2.4 yêu cầu `AGENTS.md` của mọi Staff mới và Staff được nâng c
 - **Không đổi:** role, Project Context Gate, learning loop, `/learn`, quyền. Skill không thêm hook hay MCP; chỉ cần `bun` có sẵn của OMP.
 - **Sửa Skill:** sửa bản canonical ở Intelligence, chạy `bun test 11-factory/shared-runtime`, rồi copy lại; không sửa riêng bản trong Staff.
 
+### 3.23. V0.2.17 — Không thuộc bản Ship V2.1.0
+
+- Phiên bản V0.2.17 dành cho tích hợp bảng việc Jira riêng của môi trường nội bộ; không đóng gói trong bản Ship V2.1.0 để giữ phân phối sạch và không phụ thuộc cấu hình công cụ bên ngoài.
+
+### 3.24. V0.2.18 — Giao bài học theo dòng, đúng lúc
+
+- **Vấn đề quan sát được:** khi kho bài học chủ đề của Staff dày lên, nạp toàn bộ file chủ đề làm tốn context và bài học mới dễ bị chìm, khiến Staff lặp lỗi cũ.
+- **Thay đổi:** dòng bài học chủ đề có dạng `- YYYY-MM-DD · bài học · khi: <tình huống> · nguồn: "…"`; `khi:` là điều kiện giao. Bộ tra `11-factory/staff-runtime/recall.mjs` (Node ≥ 22, không dependency) cài tại `scripts/recall.mjs`, vừa là module hook vừa là CLI `node scripts/recall.mjs "<tình huống>"` cho mọi harness. Hook `learning-loop` v0.3.x thôi nạp cả file chủ đề: giao từng dòng theo tin nhắn (chủ đề được gọi tên tối đa 8 dòng/2.000 ký tự, theo tình huống tối đa 3 dòng/900 ký tự), dừng lệnh bash một nhịp khi có dòng liên quan chưa giao (bài học tới trước khi lệnh chạy), đưa dòng liên quan vào lượt kế sau khi ghi/sửa file thành công; thu hồi đúng dòng đã giao khi bị sửa/xóa/hết hạn/chuyển archive và giao dòng thay thế; giao lại sau compaction; trần 30 dòng giữa hai lần compaction. Dòng bài học cũ chưa có `khi:` vẫn tương thích ngược. Khi giao bản xem trước/kết quả, Staff kèm mục "Bài học đã áp dụng" có bằng chứng hoặc lý do.
+- **Không đổi:** `MEMORY.md` vẫn nạp nguyên đầu phiên; brand binding, sổ feedback, tìm `knowledge/`/`jobs/`, expiry/forgotten/archive, `/chot`, `/nap`, `/learn`, quyền và Project Gate.
+
+### 3.25. V0.2.19 — Khép vòng học & đúc Skill trong phiên điều phối Orca
+
+- **Vấn đề quan sát được:** khi người dùng làm việc qua OS Intelligence và Team Lead thay vì mở trực tiếp từng Staff, vòng học bị đứt vì Staff làm xong `worker_done` là đóng; đồng thời phần vỏ bao tự động của Orca Orchestration trước `=== TASK ===` vượt giới hạn log 2.000 ký tự, làm cắt mất đề bài trong `journal/sessions/`, làm liệt recall, chặn nhận diện `/chot` và `/learn` qua Orca, và chèn nhầm cảnh báo `stale` vào phiên worker.
+- **Thay đổi:**
+  - `recall.mjs` v0.3.1 export `stripOrcaEnvelope(prompt)` dùng chung cho cả `learning-loop.ts` và `learn.ts`, nhận diện theo từng lượt cả vỏ bao `worker-start` (`=== TASK ===`) lẫn mail `send`/`reply` (`──── From: ... ────`) mà **không gắn cờ chết vào `LoopState`** (người dùng tự `omp --resume` vẫn quay về cổng duyệt trực tiếp).
+  - `learning-loop.ts` v0.3.1 dùng nội dung sau khi bóc cho `logMessage`, `isCloseCommand`, `matchedKeyword`, `planPromptLessons`, `recallChunks`; tắt nhắc `stale` trong phiên worker (`!isWorker`); worker `/chot` chỉ xét `[logPath]` (không gộp phiên cũ của Project khác) và xử lý sạch khi danh sách file rỗng; `recallChunks` tự cô lập file trong `jobs/` theo `Project ID` / `OS Projects/<slug>` (`projectSlugsIn`) kể cả khi `.omp/learning-loop.json` là `{"brands": []}`.
+  - `learn.ts` v0.2.10 bắt `/learn` sau vỏ bao Orca trong `before_agent_start`; mở thẩm quyền duyệt cho **Coordinator** (Team Lead hoặc OS Intelligence) theo **4 hàng rào** (chống ô nhiễm Project; chỉ học từ bằng chứng kết quả thật; giữ ownership để chính Staff tự ghi/kiểm; báo hậu kiểm 1 dòng và giữ nguyên cổng duyệt người dùng cho `ROLE.md`, plugin/MCP, quyền hạn, chi tiền, publish, push Git, luật brand dứt khoát). Hỗ trợ cả 2 lượt (đề xuất → duyệt) và 1 lượt khi Coordinator ghi xác nhận duyệt tường minh tên/phạm vi/evidence. Nếu người dùng có bật `agy-bridge`, sau khi lưu/sửa Skill chạy `bun "../../OS Intelligence/11-factory/agy-bridge/sync.ts" --repo "."`.
+  - **Ngoại lệ Git cho vòng học Staff:** sau khi Coordinator chốt bài học hoặc duyệt lưu Skill, Staff được phép **tự commit local hẹp** chỉ đúng các file bài học (`MEMORY.md`, `memory/*`), Skill (`skills/*`) và job (`jobs/*`, `WORK.md`) của vòng đó; **tuyệt đối không push, không thêm remote, không sửa lịch sử, không gom file ngoài scope**.
+  - Khi gửi `worker_done` ở các đợt việc có bài học đáng dùng lại, Staff chủ động đính kèm mục ngắn **"Ứng viên học nghề / đúc Skill (nếu có)"** (tách rõ phần brand vs kỹ năng nghề dùng chung).
+- **Không đổi:** luồng người dùng làm trực tiếp với Staff (`isWorker === false`), sổ feedback `brand/feedback.md`, Project Context Gate, ranh giới trình duyệt §3.17, không tạo hook quét chéo ở Project.
+
 ## 4. Học từ Hermes Agent và OpenClaw, không phụ thuộc chúng
 
 | Nguyên tắc tham khảo | Áp dụng trong V0.2/V0.2.1 |
@@ -291,7 +314,7 @@ Starter phải có repository metadata, các entrypoint và ba folder nền `kno
 <staff-name>/
 ├── .gitignore            # `.omp/*` trừ hook + config; `journal/sessions/`
 ├── .omp/
-│   ├── hooks/pre/learning-loop.ts
+│   ├── hooks/pre/learning-loop.ts   # import ../../../scripts/recall.mjs
 │   ├── hooks/pre/learn.ts
 │   ├── hooks/pre/ecosystem-catalog.ts
 │   ├── learning-loop.json
@@ -300,6 +323,7 @@ Starter phải có repository metadata, các entrypoint và ba folder nền `kno
 ├── README.md
 ├── VERSION
 ├── CHANGELOG.md
+├── scripts/recall.mjs    # bộ tra bài học (V0.2.18+), dùng chung hook + CLI mọi harness
 ├── AGENTS.md
 ├── ROLE.md
 ├── USER.md
@@ -340,6 +364,7 @@ Starter phải có repository metadata, các entrypoint và ba folder nền `kno
 | `skills/` | Procedure tái sử dụng, bao gồm cách kiểm chứng output | Khi nhiệm vụ phù hợp |
 | `journal/` | `sessions/`: lời người dùng + mục "Memory đổi trong buổi" và snapshot `memory-files` do hook ghi (gitignored; `status` open → chốt/bỏ/hết hạn). Entry evidence khác ở root `journal/` | Khi chốt hoặc truy nguồn; log thay đổi không là bản sao nội dung để hoàn tác |
 | `.omp/hooks/pre/learning-loop.ts` | Hook OMP learning loop, copy từ Factory; dòng đầu ghi version | OMP tự nạp; không sửa riêng từng Staff — sửa bản gốc Factory rồi copy |
+| `scripts/recall.mjs` | Bộ tra bài học chủ đề theo dòng (V0.2.18+), copy từ `11-factory/staff-runtime/recall.mjs` | Hook import; Staff ở mọi harness chạy `node scripts/recall.mjs "<tình huống>"` khi cần thêm bài học |
 | `.omp/learning-loop.json` | Brand → từ khóa → sổ feedback brand (`brand/feedback.md`) và node đã chốt (`context`) trong Project | Hook đọc mỗi lượt; Staff đề xuất thêm brand mới khi làm brand đó |
 | `.omp/hooks/pre/learn.ts` | Adapter `/learn`, policy đầu phiên/sau compact | Copy từ Factory; command đưa vào Skill Creator, không tự ghi Skill hoặc công nhận approval |
 | `.omp/hooks/pre/ecosystem-catalog.ts` | Hook danh bạ hệ sinh thái, copy từ `11-factory/shared-runtime/` | OMP tự chèn danh bạ đầu phiên/sau compaction/khi danh bạ đổi; không sửa riêng từng Staff |
@@ -823,32 +848,32 @@ Khi có yêu cầu tạo một Staff cụ thể:
 2. Chọn tên và đường dẫn riêng dưới `OS Staff`; kiểm tra nội dung có sẵn trước khi ghi.
 3. Tạo repository metadata `README.md`, `VERSION`, `CHANGELOG.md`; README phải ghi rõ đây là OS Staff và role/ID, không dùng mô tả generic có thể áp cho mọi Staff.
 4. Tạo starter files có nội dung thực, gồm `knowledge/README.md`, `journal/README.md`, `memory/README.md` và routing từ entrypoint/learning; không chỉ đổi tên một prompt chung.
-5. Ghi Staff được tạo theo `OS Staff Starter Spec V0.2.16`, ví dụ trong metadata đầu `AGENTS.md` và `VERSION`; `AGENTS.md` có khối ranh giới máy tính/trình duyệt §3.17, routing bộ nền §§3.18–3.19, dòng hệ sinh thái §3.20, quy tắc sổ feedback brand §3.21 (gate đọc `brand/feedback.md`; ghi ngay feedback brand với mức/tiêu chí/câu báo; Team Lead biên tập `brand/`) và dòng `io-map` §3.22.
+5. Ghi Staff được tạo theo `OS Staff Starter Spec V0.2.19`, ví dụ trong metadata đầu `AGENTS.md` và `VERSION`; `AGENTS.md` có khối ranh giới máy tính/trình duyệt §3.17, routing bộ nền §§3.18–3.19, dòng hệ sinh thái §3.20, quy tắc sổ feedback brand §3.21 (gate đọc `brand/feedback.md`; ghi ngay feedback brand với mức/tiêu chí/câu báo; Team Lead biên tập `brand/`), dòng `io-map` §3.22, cách dùng `scripts/recall.mjs` và mục "Bài học đã áp dụng" (§3.24), cùng quy tắc vòng học qua Coordinator và ngoại lệ commit local hẹp (§3.25).
 6. Chỉ đưa vào Staff `USER.md` bổ sung/override đã xác nhận đúng vai trò; route context chung tới Intelligence, không copy profile hoặc nhập memory cũ.
 7. Tạo skill/knowledge ban đầu theo nhu cầu thực, không nhồi sẵn mọi kỹ năng.
 8. Nối entrypoint/skill discovery vào harness đang sử dụng nếu cần, không tạo nhiều bản nội dung.
 9. Khởi tạo standalone Git repository tại root Staff: `git init -b main`, có `.gitignore` cho secrets/cache/temp, rà inventory để loại secrets và media nặng, rồi tạo root commit local `chore(staff): bootstrap <staff-id>`. Yêu cầu tạo Staff là approval cho riêng bước này; không remote/push/tag. Nếu người dùng nói rõ chưa dùng Git, dừng ở filesystem và ghi registry là instance chưa hoàn chỉnh. Khi bootstrap cùng Project, commit Project trước theo §9.6. Nếu đăng ký Orca, làm sau bước này để repo có kind `git`.
-10. Cài learning loop (§8.8): copy `11-factory/staff-runtime/learning-loop.ts` vào `.omp/hooks/pre/`; tạo `.omp/learning-loop.json` (brand Staff sẽ làm, `file` trỏ `brand/feedback.md` của Project đó, `context` liệt kê `brand/guidelines.md` và node `brand/formats/*` hợp với vai Staff, hoặc `{"brands": []}`); `.gitignore` có `.omp/*`, `!.omp/hooks/`, `!.omp/learning-loop.json`, `journal/sessions/`; viết `MEMORY.md`, `memory/README.md`, `LEARNING.md` (mục brand theo §3.21: ghi ngay vào sổ, không chờ chốt), `journal/README.md`, `AGENTS.md` theo §8.8 (ví dụ giả: Mia — Content Writer, `mia-content-writer`). Smoke: một tin nhắn tạo file phiên, lệnh chốt chèn chỉ dẫn, `git status` chỉ thấy hook + config; nhắc brand trong phiên không gắn Project → output áp dụng rule đã chốt của brand.
-   Cài `/learn` (§8.9): copy `11-factory/staff-runtime/learn.ts`; cài Skill Creator upstream nguyên bản tại `skills/skill-creator/` với license/provenance lock, cấu hình `.omp/config.yml` cho `skills.customDirectories` và allowlist file config này. Giữ custom directory/provider có sẵn, không bật memory backend. Viết routing/approval tại LEARNING và AGENTS; fresh OMP smoke discovery và vòng proposal → duyệt → dùng lại, không nhầm với gate pilot cho mọi Skill.
-   Cài hai bộ nền bắt buộc (§3.18), chạy từ root Staff: `omp plugin install impeccable@impeccable --scope project`; `omp plugin install superpowers@superpowers-marketplace --scope project`. Giữ riêng registration/lock trong Git theo allowlist, loại cache/node_modules và `.superpowers/`; fresh OMP kiểm catalog/bootstrap, không chỉ ghi tên trong AGENTS hoặc dựa vào global plugin.
-   Kiểm Browser Use bắt buộc (§3.19): Skill global discover được trong fresh OMP, CLI + wrapper `bu-headless` khả dụng; routing public/headless và login/Orca profile `Agent` đúng. Dùng lại dependency có sẵn, không copy Skill, tự gắn Chrome hoặc thêm MCP server.
-   Cài danh bạ hệ sinh thái (§3.20): copy `11-factory/shared-runtime/ecosystem-catalog.ts` vào `.omp/hooks/pre/`, thêm dòng hệ sinh thái vào `AGENTS.md` và thêm dòng Staff vào [[11-factory/catalog]]. Smoke: fresh OMP không gắn Project kể đúng các Project/app.
-   Cài Skill `io-map` (§3.22): copy `.agents/skills/io-map/` của Intelligence vào `skills/io-map/`, thêm vào `skills/README.md` và một dòng routing trong `AGENTS.md`. Smoke: fresh OMP tại root Staff có `io-map` trong catalog.
-11. Nếu Staff sẽ làm với OS Projects, thêm Project binding/Context Gate, conditional Skill index và chạy scenario với [[11-factory/specs/os-projects-starter-spec]] V0.2.1; không tự nâng mọi instance Project.
+10. Cài learning loop (§8.8, §§3.24–3.25): copy `11-factory/staff-runtime/learning-loop.ts` vào `.omp/hooks/pre/` và `11-factory/staff-runtime/recall.mjs` vào `scripts/recall.mjs` (thiếu file này hook báo lỗi khi nạp); tạo `.omp/learning-loop.json` (brand Staff sẽ làm, `file` trỏ `brand/feedback.md` của Project đó, `context` liệt kê `brand/guidelines.md` và node `brand/formats/*` hợp với vai Staff, hoặc `{"brands": []}`); `.gitignore` có `.omp/*`, `!.omp/hooks/`, `!.omp/learning-loop.json`, `journal/sessions/`; viết `MEMORY.md`, `memory/README.md` (dạng dòng có `khi:`), `LEARNING.md` (mục brand theo §3.21: ghi ngay vào sổ, không chờ chốt; mục Coordinator theo §3.25), `journal/README.md`, `AGENTS.md` theo §8.8 (ví dụ giả: Mia — Content Writer, `mia-content-writer`). Smoke: một tin nhắn tạo file phiên, `node scripts/recall.mjs` chạy sạch, lệnh chốt chèn chỉ dẫn, `git status` chỉ thấy hook + config + `scripts/recall.mjs`; nhắc brand trong phiên không gắn Project → output áp dụng rule đã chốt của brand.
+    Cài `/learn` (§8.9, §3.25): copy `11-factory/staff-runtime/learn.ts`; cài Skill Creator upstream nguyên bản tại `skills/skill-creator/` với license/provenance lock, cấu hình `.omp/config.yml` cho `skills.customDirectories` và allowlist file config này. Giữ custom directory/provider có sẵn, không bật memory backend. Viết routing/approval tại LEARNING và AGENTS; fresh OMP smoke discovery và vòng proposal → duyệt → dùng lại, không nhầm với gate pilot cho mọi Skill.
+    Cài hai bộ nền bắt buộc (§3.18), chạy từ root Staff: `omp plugin install impeccable@impeccable --scope project`; `omp plugin install superpowers@superpowers-marketplace --scope project`. Giữ riêng registration/lock trong Git theo allowlist, loại cache/node_modules và `.superpowers/`; fresh OMP kiểm catalog/bootstrap, không chỉ ghi tên trong AGENTS hoặc dựa vào global plugin.
+    Kiểm Browser Use bắt buộc (§3.19): Skill global discover được trong fresh OMP, CLI + wrapper `bu-headless` khả dụng; routing public/headless và login/Orca profile `Agent` đúng. Dùng lại dependency có sẵn, không copy Skill, tự gắn Chrome hoặc thêm MCP server.
+    Cài danh bạ hệ sinh thái (§3.20): copy `11-factory/shared-runtime/ecosystem-catalog.ts` vào `.omp/hooks/pre/`, thêm dòng hệ sinh thái vào `AGENTS.md` và thêm dòng Staff vào [[11-factory/catalog]]. Smoke: fresh OMP không gắn Project kể đúng các Project/app.
+    Cài Skill `io-map` (§3.22): copy `.agents/skills/io-map/` của Intelligence vào `skills/io-map/`, thêm vào `skills/README.md` và một dòng routing trong `AGENTS.md`. Smoke: fresh OMP tại root Staff có `io-map` trong catalog.
+11. Nếu Staff sẽ làm với OS Projects, thêm Project binding/Context Gate, conditional Skill index và chạy scenario với [[11-factory/specs/os-projects-starter-spec]] V0.2.7; không tự nâng mọi instance Project.
 12. Dùng một job thực để chạy các acceptance scenarios phù hợp; kiểm tra mọi link/heading, locator hai chiều theo root được khai báo và Git state, không chỉ tìm chuỗi wikilink.
-13. Sau root commit, đề xuất checkpoint Git khi có mốc đáng lưu; không tự commit/push.
+13. Sau root commit, đề xuất checkpoint Git khi có mốc đáng lưu; không tự commit/push (ngoại lệ duy nhất là commit local hẹp cho vòng học do Coordinator chốt theo §3.25, vẫn tuyệt đối không push).
 
 Tài liệu này cho phép dùng làm cơ sở thiết kế Staff, không phải lệnh tạo ngay mọi Staff. Bước Git init chỉ áp dụng cho Staff đang được tạo theo yêu cầu hoặc Staff được người dùng giao bổ sung Git; không init hàng loạt folder có sẵn.
 
 Staff được tạo từ một phiên bản không tự động nâng cấp khi factory sửa spec. Thay đổi spec sau này cần được xem xét trước khi áp dụng vào Staff đang có công việc và memory riêng.
 
-## 13. Những gì chưa thuộc V0.2.16
+## 13. Những gì chưa thuộc V0.2.19
 
 - Tự xây agent harness hoặc orchestration framework.
 - Bắt buộc Hermes Agent, OpenClaw hoặc một model provider.
 - Background learning luôn chạy, cron, hook gọi model nền hoặc automation học riêng ngoài hai adapter `learning-loop`/`learn`; plugin hooks upstream của hai bộ nền thuộc §3.18, không là quyền tự học nền.
 - Vector database, graph database, wiki compiler hoặc công thức chấm điểm promotion riêng.
-- Auto-commit, auto-push hoặc tự mở rộng quyền theo mức độ tin cậy.
+- Auto-commit rộng, auto-push hoặc tự mở rộng quyền theo mức độ tin cậy (ngoại lệ duy nhất là commit local hẹp cho vòng học đã được Coordinator duyệt ở §3.25).
 - Chia sẻ và đồng bộ memory tự động giữa mọi Staff; hồ sơ người dùng dùng chung cho mọi Staff (kiểu "About me").
 - Tự chuyển, dọn hoặc gộp memory bằng code/model (archive chỉ qua đề xuất lúc chốt); tìm lại tự động trong hội thoại cũ; phát hiện mâu thuẫn bằng code/model.
 - Thư viện gu sáng tạo và cơ chế calibration nâng cao của đề xuất V0.3.

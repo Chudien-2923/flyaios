@@ -1,7 +1,7 @@
 # OS Projects Starter Spec
 
-- **Phiên bản hiện hành:** V0.2.3.
-- **Trạng thái:** V0.2.3 thêm Skill `io-map` vào bộ nền Team Lead (§4.2): khung Input/Output và bản đồ `tong-quan.excalidraw` sinh từ mục `## Bản đồ Input/Output` trong `WORKSTREAM.md`, chỉ bật khi người dùng yêu cầu cho từng workstream. V0.2.2 đưa bộ nền công cụ bắt buộc của OS Staff vào mỗi Project để Team Lead làm việc như một agent thật: Impeccable + Superpowers project scope, Skill Creator, Browser Use qua `bu-headless` kèm ranh giới trình duyệt, hook danh bạ `ecosystem-catalog` (§4.2). Từ V0.2.2, hạng mục cài đặt bắt buộc mới của Staff cũng bắt buộc cho Project, trừ cơ chế học riêng vai Staff. Kế thừa V0.2.1: lớp `brand/` do **Team Lead** của từng brand (agent mở tại root Project) biên tập, sổ `brand/feedback.md` thay hộp `pending-rules`: Staff ghi feedback brand ngay (mức `gợi ý`/`dứt khoát`), Team Lead cùng người dùng tổng hợp bằng Skill `brand-curation`; hook `project-health` chạy trong repo Project. Factory giữ bộ khởi tạo `11-factory/project-runtime/`. Kế thừa từ V0.2.0: `brand/` hai tầng, workstream theo chiến dịch với `log.md`, file sản xuất ngoài Git.
+- **Phiên bản hiện hành:** V0.2.7.
+- **Trạng thái:** V0.2.7 thêm vai trò Team Lead điều phối app Builder theo Skill `vibe-coding` và hook `builder-boundary` (§4.2, §7.1.1): Builder App Agent viết PRD/plan/Master Prompt/test plan/code trong repo app, Team Lead chỉ giao bước, chuyển lời, review cổng; cấp quy trình co giãn Sửa nhỏ / Gọn / Đầy đủ. Kế thừa V0.2.6 (§7.1): nối mạch worker bằng `orca orchestration send --to dispatch:<id>` (thay `worker-retain` đã bỏ), buộc Staff đọc Skill/job cũ & báo "Bài học đã áp dụng", và khép vòng học chủ động (Team Lead duyệt `/chot` hoặc `/learn` theo 4 hàng rào để chính Staff tự ghi + tự commit local hẹp, báo người dùng 1 dòng hậu kiểm). Kế thừa V0.2.5: tra danh bạ `OS Staff` spawn đúng Staff tại workspace Staff qua Project Context Gate. Lưu ý: V0.2.4 (tích hợp bảng việc Jira) không thuộc bản Ship V2.1.0. Kế thừa V0.2.3: Skill `io-map`. Kế thừa V0.2.2: bộ nền công cụ bắt buộc tương đương OS Staff (§4.2). Kế thừa V0.2.1: vai Team Lead biên tập `brand/`, sổ `brand/feedback.md`, Skill `brand-curation`, hook `project-health`. Kế thừa V0.2.0: `brand/` hai tầng, workstream + `log.md`, `production/` ngoài Git. Registry giữ evidence instance hiện hành.
 - **Nơi duy trì:** OS Intelligence `11-factory/specs/os-projects-starter-spec.md`.
 - **Mục đích:** Làm nguồn chính để Factory trong Intelligence tạo các brand workspace độc lập trong OS Projects.
 - **Quyết định hiện tại:** V0.2.2 (§4.2): Project có cùng bộ nền cài đặt bắt buộc như OS Staff, trừ cơ chế học riêng vai Staff; hạng mục bắt buộc mới của Staff áp dụng cho Project cùng lượt. Kế thừa V0.2.1: Staff ghi feedback mang tính brand vào sổ `brand/feedback.md` ngay khi người dùng nói, không qua duyệt; `dứt khoát` có hiệu lực ngay, `gợi ý` chỉ là tham khảo; chỉ Team Lead sửa node `brand/`, dựa trên quyết định của người dùng. OS Intelligence là Chief of Staff tổng, giữ spec/Factory và bộ khởi tạo Project. Không có memory backend, tiến trình nền hoặc auto-upgrade Project instances.
@@ -26,9 +26,9 @@ Trong mô hình V0.2.2, kế thừa V0.1.6:
 
 Ví dụ giả xuyên suốt spec: **Brand Mẫu** (`brand-mau`) là một brand workspace. Contract cũng dùng được cho brand khách hàng hoặc thương hiệu cá nhân; nội dung brand chỉ điền khi có nguồn thật.
 
-## 2. Phạm vi V0.2.2
+## 2. Phạm vi
 
-V0.2.2 định nghĩa:
+Spec này định nghĩa:
 
 - Ranh giới một Project repo.
 - Starter tree tối thiểu.
@@ -98,18 +98,23 @@ Cấu trúc mục tiêu:
 │       └── production/       # file sản xuất, ngoài Git
 ├── .omp/hooks/pre/project-health.ts       # hook nhắc tổng hợp (copy từ Factory)
 ├── .omp/hooks/pre/ecosystem-catalog.ts    # hook danh bạ hệ sinh thái (copy từ Factory, §4.2)
+├── .omp/hooks/pre/builder-boundary.ts     # hook nhắc ranh giới khi điều phối app Builder (copy từ Factory, §4.2)
 ├── .omp/plugins/installed_plugins.json    # Impeccable + Superpowers project scope (§4.2)
 ├── .omp/plugins/omp-plugins.lock.json     # cache/node_modules ngoài Git
 ├── .agents/skills/brand-curation/SKILL.md # Skill tổng hợp của Team Lead (copy từ Factory)
 ├── .agents/skills/skill-creator/          # Skill Creator upstream nguyên bản (§4.2)
+├── .agents/skills/io-map/                 # Skill khung Input/Output + Excalidraw (§4.2)
+├── .agents/skills/vibe-coding/            # Skill điều phối app Builder (§4.2, §7.1.1)
 ├── .claude/skills/brand-curation          # symlink → ../../.agents/skills/brand-curation
 ├── .claude/skills/skill-creator           # symlink → ../../.agents/skills/skill-creator
+├── .claude/skills/io-map                  # symlink → ../../.agents/skills/io-map
+├── .claude/skills/vibe-coding             # symlink → ../../.agents/skills/vibe-coding
 └── skills-lock.json                       # provenance Skill Creator
 ```
 
 Bộ khởi tạo (nguồn các file copy, template sổ và khối `AGENTS.md`) ở Factory `11-factory/project-runtime/README.md`.
 
-Phần bắt buộc khi khởi tạo: `README.md`, `VERSION`, `CHANGELOG.md`, `.gitignore`, `AGENTS.md` (có khối `## Team Lead` và `## Công cụ nền`), `PROJECT.md`, `WORK.md`, `brand/foundation.md`, `brand/guidelines.md` có heading `Non-negotiables`, `brand/feedback.md` (từ template Factory, chưa có dòng nào), `assets/ASSETS.md`, `.omp/hooks/pre/project-health.ts`, Skill `brand-curation` (`.agents/skills/` + symlink `.claude/skills/`) và bộ nền §4.2 (`.omp/hooks/pre/ecosystem-catalog.ts`, registration/lock hai plugin, Skill Creator + symlink + `skills-lock.json`). `.gitignore` ngoài secrets/cache/temp phải có `work/*/production/`, `*.otf`, `*.ttf`, `*.woff`, `*.woff2` và khối plugin §4.2. README ghi rõ đây là OS Project, Project ID/type, purpose, cách bắt đầu (Team Lead: mở `omp` tại root Project; Staff: từ repo Staff qua Project Context Gate), cấu trúc, quan hệ với Staff/Intelligence, version/Git và privacy. `VERSION` là contract version machine-readable; `CHANGELOG.md` giữ repository metadata/migration, không thay workstream history. Asset index chưa có asset thì phải ghi rõ trạng thái trống và cách đăng ký; README/index không được bịa entry. Audience/voice/visual nodes và `formats/<format>/` chỉ tạo khi có dữ liệu tương ứng; router nêu phần thiếu nhưng không link tới file chưa tồn tại. `outputs/`, `references/`, asset subfolders, `log.md` và node con chỉ xuất hiện khi thực sự cần. Hai folder Staff `journal/`, `knowledge/` không phải yêu cầu cấu trúc Project.
+Phần bắt buộc khi khởi tạo: `README.md`, `VERSION`, `CHANGELOG.md`, `.gitignore`, `AGENTS.md` (có khối `## Team Lead` và `## Công cụ nền`), `PROJECT.md`, `WORK.md`, `brand/foundation.md`, `brand/guidelines.md` có heading `Non-negotiables`, `brand/feedback.md` (từ template Factory, chưa có dòng nào), `assets/ASSETS.md`, `.omp/hooks/pre/project-health.ts`, Skill `brand-curation` (`.agents/skills/` + symlink `.claude/skills/`) và bộ nền §4.2 (`.omp/hooks/pre/ecosystem-catalog.ts`, `.omp/hooks/pre/builder-boundary.ts`, registration/lock hai plugin, Skill Creator + `io-map` + `vibe-coding` cùng symlink `.claude/skills/` và `skills-lock.json`). `.gitignore` ngoài secrets/cache/temp phải có `work/*/production/`, `*.otf`, `*.ttf`, `*.woff`, `*.woff2` và khối plugin §4.2. README ghi rõ đây là OS Project, Project ID/type, purpose, cách bắt đầu (Team Lead: mở `omp` tại root Project; Staff: từ repo Staff qua Project Context Gate), cấu trúc, quan hệ với Staff/Intelligence, version/Git và privacy. `VERSION` là contract version machine-readable; `CHANGELOG.md` giữ repository metadata/migration, không thay workstream history. Asset index chưa có asset thì phải ghi rõ trạng thái trống và cách đăng ký; README/index không được bịa entry. Audience/voice/visual nodes và `formats/<format>/` chỉ tạo khi có dữ liệu tương ứng; router nêu phần thiếu nhưng không link tới file chưa tồn tại. `outputs/`, `references/`, asset subfolders, `log.md` và node con chỉ xuất hiện khi thực sự cần. Hai folder Staff `journal/`, `knowledge/` không phải yêu cầu cấu trúc Project.
 
 `brand/feedback.md` (từ V0.2.1, thay `brand/pending-rules.md` của V0.2.0) là sổ chung mọi Staff ghi **ngay** khi người dùng feedback điều đúng cho bài/việc khác của brand (OS Staff V0.2.15), không hỏi duyệt. Dòng: `- YYYY-MM-DD · <staff-id> · <gợi ý | dứt khoát> · <phạm vi: video | graphic | copy | mọi kênh> · <feedback> · việc: <workstream>/<sản phẩm> · nguồn: "<lời người dùng>"`, tùy chọn `· đến YYYY-MM-DD`; gỡ rule: thêm `· bỏ: <rule cũ> · lý do: <…>` trước `nguồn`. `dứt khoát` có hiệu lực ngay và thắng rule cũ trong `brand/`; `gợi ý` chỉ tham khảo, không thắng rule `brand/`. Thứ tự mục cố định: phần đầu → `## Đang chờ thêm` (nhóm `gợi ý` người dùng đã chọn chờ, chỉ Team Lead sửa) → `## Feedback chờ tổng hợp` ở **cuối file**, để quy tắc "Staff đọc lại file và chỉ thêm dòng ở cuối" luôn rơi vào mục chờ tổng hợp. Staff không sửa file nào khác trong `brand/` và chỉ sửa/xóa dòng của mình khi người dùng bảo. Team Lead tổng hợp theo §9.2.
 
@@ -140,7 +145,7 @@ Với Staff V0.2.9, entrypoint/gate của Staff kiểm tra `skills/README.md` c�
 
 Output dùng `source.filePath` làm JSONL locator và paste `resumeCommand` nguyên văn trong một fenced block `bash`; không dựng lại command từ path hoặc đổi separator/ký tự.
 
-### 4.2. Bộ nền công cụ của Team Lead (V0.2.2, V0.2.3)
+### 4.2. Bộ nền công cụ của Team Lead (V0.2.2–V0.2.7)
 
 - **Nguồn quyết định:** agent mở tại root Project là Team Lead làm việc thật với người dùng, không chỉ là repo chứa context; người dùng yêu cầu những gì OS Staff bắt buộc cài thì OS Projects cũng bắt buộc như vậy.
 - **Quy tắc tương đương:** mọi hạng mục cài đặt bắt buộc của OS Staff ([[11-factory/specs/os-staff-starter-spec#12. Cách factory dùng spec để tạo Staff]], bước 10) cũng bắt buộc cho Project, **trừ** cơ chế học riêng vai Staff: hook `learning-loop`, `.omp/learning-loop.json`, `MEMORY.md`/`memory/`, `journal/` và adapter `/learn`. Phần tương đương của Project là sổ `brand/feedback.md` + hook `project-health` + Skill `brand-curation`. Khi spec Staff thêm hạng mục cài đặt bắt buộc mới, Factory nâng spec này cùng lượt, hoặc ghi rõ lý do loại trừ tại đây; người dùng duyệt loại trừ.
@@ -148,11 +153,12 @@ Output dùng `source.filePath` làm JSONL locator và paste `resumeCommand` nguy
   - **Impeccable + Superpowers** — plugin OMP cài từ root Project với `--scope project`, như OS Staff §3.18: upstream nguyên bản, ghi version thực vào registry, chỉ commit `installed_plugins.json` + `omp-plugins.lock.json`; cache, `node_modules/`, `.superpowers/` ngoài Git; chuyển máy thì cài lại. Không cài user/global để thay project registration.
   - **Skill Creator** — exact upstream `anthropics/skills@skill-creator` copy nguyên package từ Intelligence `.agents/skills/skill-creator/` vào `.agents/skills/skill-creator/` (cùng chỗ `brand-curation`), symlink `.claude/skills/skill-creator`, `skills-lock.json` giữ source/hash, giữ `LICENSE.txt`. Không đặt trong `skills/` vì đó là kho procedure riêng brand mà Staff đọc qua Gate (§4, §9.1). Team Lead dùng khi tạo/sửa/evaluate Skill riêng brand trong `skills/` sau khi người dùng duyệt; `brand-curation` vẫn sửa ở nguồn Factory.
   - **Browser Use** — Skill global + CLI + wrapper `bu-headless` của máy, như OS Staff §3.19: kiểm có sẵn và discover được, không copy Skill vào repo. Bản Ship này chỉ hỗ trợ macOS; copy `11-factory/shared-runtime/bu-headless` vào một thư mục trong PATH (ví dụ `~/.local/bin/`). `AGENTS.md` có khối ranh giới trình duyệt như OS Staff §3.17: trang công khai qua `bu-headless`, trang cần đăng nhập qua trình duyệt nhúng Orca profile `Agent`, không Chrome cá nhân/relay/cookie/`mac-approve`/cloud khi chưa duyệt.
-  - **Danh bạ hệ sinh thái** — copy `11-factory/shared-runtime/ecosystem-catalog.ts` (từ v0.1.1 nhận `- Project ID:` để bỏ dòng của chính Project) vào `.omp/hooks/pre/`; `AGENTS.md` có một dòng hệ sinh thái cho harness không hook. Chỉ để biết, không đọc sâu hay sửa repo khác.
-  - **Skill `io-map`** (V0.2.3, tương ứng OS Staff §3.22) — copy nguyên `.agents/skills/io-map/` của Intelligence vào `.agents/skills/io-map/`, symlink `.claude/skills/io-map`. Chỉ bật khi người dùng yêu cầu cho workstream đó; mục `## Bản đồ Input/Output` trong `WORKSTREAM.md` ghi nhận workstream đã bật. Khi bật, dữ liệu bản đồ nằm trong mục đó, bản đồ `work/<workstream>/tong-quan.excalidraw` được commit cùng workstream. Staff làm workstream này cập nhật cùng bản đồ, không tạo bản thứ hai.
+  - **Danh bạ hệ sinh thái** — copy `11-factory/shared-runtime/ecosystem-catalog.ts` (từ v0.1.1 nhận `- Project ID:` để bỏ dòng của chính Project) vào `.omp/hooks/pre/`; `AGENTS.md` có một dòng hệ sinh thái cho harness không hook. Dùng để nhận diện repo và tra vai trò/đường dẫn `OS Staff` khi Team Lead spawn worker qua Orca Orchestration (V0.2.5); chưa được người dùng giao thì vẫn không tự đọc sâu hay sửa trực tiếp repo khác.
+  - **Skill `io-map`** (V0.2.3, tương ứng OS Staff §3.22) — copy nguyên `.agents/skills/io-map/` của Intelligence vào `.agents/skills/io-map/`, symlink `.claude/skills/io-map`. Chỉ bật khi người dùng cho phép cho workstream đó hoặc `WORKSTREAM.md` đã có mục `## Bản đồ Input/Output`; khi bật, dữ liệu bản đồ nằm trong mục đó, bản đồ `work/<workstream>/tong-quan.excalidraw` được commit cùng workstream. Staff làm workstream này cập nhật cùng bản đồ, không tạo bản thứ hai.
+  - **Điều phối Builder** (V0.2.7, riêng vai Team Lead, không có ở OS Staff) — copy nguyên `.agents/skills/vibe-coding/` của Intelligence vào `.agents/skills/vibe-coding/`, symlink `.claude/skills/vibe-coding`; copy `11-factory/shared-runtime/builder-boundary.ts` vào `.omp/hooks/pre/`. Dùng theo §7.1.1.
 - **`.gitignore`:** Project commit cả `.omp/hooks/`, nên chỉ chặn phần runtime của plugin: `.omp/plugins/*`, `!.omp/plugins/installed_plugins.json`, `!.omp/plugins/omp-plugins.lock.json`, `.superpowers/`.
 - **Routing trong `AGENTS.md` (khối `## Công cụ nền`):** Superpowers cho brainstorming/lập kế hoạch/kiểm chứng khi việc phù hợp (vd chiến lược brand, kế hoạch workstream), spec/plan ghi vào `WORKSTREAM.md`, không tạo `docs/superpowers/` theo quyết định của người dùng; Impeccable cho trình bày trực quan/UI/UX copy; không ép mọi việc brand qua quy trình code/design, không đổi vai Team Lead thành Staff thực thi. Bộ nền không cấp thêm quyền publish/chi tiền, không thêm MCP server, không mở trình duyệt cá nhân.
-- **Kiểm chứng:** `omp plugin list --json` tại root Project thấy hai plugin scope project; fresh `omp -p` tại root Project có `impeccable`, `using-superpowers`, `brainstorming`, `skill-creator`, `browser-use`, `brand-curation` trong catalog; danh bạ được chèn và không có dòng của chính Project; `git status` chỉ thấy registration/lock, cache/node_modules không được Git thấy. Cài trọn bộ không đồng nghĩa mọi hook/command của plugin đã nghiệm thu.
+- **Kiểm chứng:** `omp plugin list --json` tại root Project thấy hai plugin scope project; fresh `omp -p` tại root Project có `impeccable`, `using-superpowers`, `brainstorming`, `skill-creator`, `browser-use`, `brand-curation`, `io-map`, `vibe-coding` trong catalog; danh bạ được chèn và không có dòng của chính Project; `git status` chỉ thấy registration/lock, cache/node_modules không được Git thấy. Cài trọn bộ không đồng nghĩa mọi hook/command của plugin đã nghiệm thu.
 
 ## 5. `PROJECT.md` là router
 
@@ -242,7 +248,19 @@ Không preload toàn bộ brand graph. Workstream route thêm audience, voice, v
 
 Người dùng có thể làm trực tiếp trong repo Staff hoặc giao qua Intelligence. Staff tự nạp role, skills và memory theo [[11-factory/specs/os-staff-starter-spec]], sau đó đọc Project repo được chỉ định; Chief of Staff assignment không thay Project Context Gate.
 
-Session OMP mở tại root Project (cwd là Project) là **Team Lead** của brand đó, không phải Staff: dùng Project Context Gate để đọc context, không cần Staff job/checkpoint, biên tập `brand/` và tổng hợp sổ feedback. Người dùng làm việc brand trực tiếp với Team Lead (dựng/sửa context brand, tổng hợp feedback) và với Staff (thực thi). Feedback người dùng nói thẳng với Team Lead: dứt khoát → Team Lead sửa thẳng node và báo; thoáng qua → ghi sổ `gợi ý` với staff-id `team-lead`.
+Session OMP mở tại root Project (cwd là Project) là **Team Lead** của brand đó, không phải Staff: dùng Project Context Gate để đọc context, không cần Staff job/checkpoint, biên tập `brand/`, tổng hợp sổ feedback và điều phối/huấn luyện Staff thực thi. Người dùng làm việc trực tiếp với Team Lead (và OS Intelligence), không cần trực tiếp cầm tay chỉ việc từng Staff. Feedback người dùng nói thẳng với Team Lead: dứt khoát → Team Lead sửa thẳng node và báo; thoáng qua → ghi sổ `gợi ý` với staff-id `team-lead`.
+
+**Điều phối worker bằng Orca Orchestration & khép vòng học Staff (V0.2.5–V0.2.6):**
+1. *Mở mạch đúng Staff, không reset:* Khi có đầu việc cần chuyên môn và tư duy chuyên biệt của một vai trò (ví dụ viết nội dung → Mia `../../OS Staff/mia-content-writer`), Team Lead tra danh bạ `OS Staff` (qua hook `ecosystem-catalog`) và spawn đúng Staff tại **workspace repo của Staff đó**, truyền kèm Project ID, workstream locator, mục tiêu/tiêu chí rõ và yêu cầu Staff đọc trước `WORK.md`/job liên quan, `skills/README.md`, tra bài học (`node scripts/recall.mjs`) và báo mục *"Bài học đã áp dụng"* khi giao. Không spawn tại root Project rồi tự đóng vai Staff. Nếu `OS Staff` không có vai trò phù hợp, làm việc như bình thường.
+2. *Nối mạch theo Orca CLI hiện hành:* Khi có feedback/sửa lỗi cho cùng deliverable — hoặc khi gửi lệnh chốt bài học/đúc Skill sau khi kết quả đạt — dùng **`orca orchestration send --to dispatch:<dispatch_id>`** (chạy được ở mọi trạng thái; kể cả khi worker đã tự đóng sau ~2 phút, Orca tự mở lại đúng mạch làm việc đó làm follow-up Task). Chỉ dùng `--keep-open` / `worker-keep-open` khi người dùng muốn xem/chat trực tiếp; chỉ mở worker mới ở mốc deliverable mới (natural gate) hoặc khi ngữ cảnh vượt trần.
+3. *Khép vòng học chủ động:* Yêu cầu Staff đính kèm mục ngắn **"Ứng viên học nghề / đúc Skill (nếu có)"** khi gửi `worker_done` (tách rõ phần riêng brand vs kỹ năng nghề dùng chung). Sau khi kết quả đạt hoặc lỗi đã sửa được kiểm chứng thực tế, Team Lead tự quyết định duyệt/bỏ theo **4 hàng rào**:
+   - *Chống ô nhiễm Project:* rule riêng brand chỉ vào `brand/` (hoặc `brand/feedback.md`), không vào `MEMORY.md` chung của Staff; bài học nghề ưu tiên `memory/<slug>.md` có `khi:`, chỉ vào `MEMORY.md` khi đúng cho mọi brand.
+   - *Chỉ học từ bằng chứng thật:* không tự đẻ bài học/Skill sau mọi task lẻ chưa kiểm chứng.
+   - *Đúng ownership repo:* Team Lead không tự sửa file trong repo Staff — gửi lệnh `/chot` hoặc `/learn` (có thể ghi xác nhận duyệt tường minh tên/phạm vi/evidence để chạy 1 lượt, hoặc yêu cầu đề xuất trước 2 lượt) qua `orca orchestration send --to dispatch:<dispatch_id>` để chính Staff tự ghi, tự kiểm, đồng bộ `agy-bridge` nếu đang bật và có Skill đổi, và **tự commit local hẹp** chỉ đúng file bài học/Skill/job của vòng đó (tuyệt đối không push/remote/sửa lịch sử/gom file lạ).
+   - *Giữ cổng duyệt hệ trọng:* đổi `ROLE.md`, thêm/xóa Staff, cài plugin/MCP mới, chi tiền, publish, push Git và luật brand dứt khoát vẫn phải xin người dùng duyệt.
+4. *Báo cáo hậu kiểm 1 dòng:* Mỗi khi vừa tự chốt bài học hoặc đúc/cập nhật Skill cho Staff, thêm đúng **1 dòng ngắn** cuối báo cáo gửi người dùng (nêu Staff + bài học/Skill vừa lưu) để người dùng nắm và có thể yêu cầu gỡ bất cứ lúc nào.
+
+Assignment runtime không thay ownership, Project Context Gate hoặc quyền.
 
 Một project session chỉ có một active brand. Khi đổi brand, người dùng đóng session cũ và mở session mới trong cùng Staff repo. Không xây cơ chế xóa context hoặc đổi brand trong conversation đang có.
 
@@ -251,6 +269,10 @@ Một Staff có thể có nhiều session đồng thời:
 - Một session training nghiệp vụ, không có active Project mặc định.
 - Một project session cho Brand Mẫu.
 - Một project session cho một brand khác.
+
+### 7.1.1. App do Team Lead điều phối (V0.2.7)
+
+Khi người dùng giao Team Lead điều phối một app, Team Lead đọc Skill `vibe-coding` (`references/coordinator.md`), nhờ OS Intelligence (Factory) tạo repo `OS Builder/<app>` trước, rồi mở Builder App Agent tại repo app qua Orca với lời người dùng + facts của Project. **Builder App Agent** research, viết `docs/PRD.md`, `IMPLEMENTATION_PLAN.md` (checkbox = tiến độ), UX và `docs/opendesign/MASTER_PROMPT.md`, merge export OpenDesign, code và `TEST_PLAN.md`. **Team Lead** chỉ giao bước, trả lời câu hỏi brand/kinh doanh từ nguồn Project, chuyển câu hỏi cần người dùng quyết và câu trả lời của người dùng nguyên ý, review evidence tại các cổng (G1 PRD + plan, G2 Master Prompt → export OpenDesign, G3 nghiệm thu test, G4 tính năng mới đổi PRD), báo tiến độ từ `IMPLEMENTATION_PLAN.md`; không soạn PRD/plan/prompt/spec task, không research stack/UX thay Builder. Cấp quy trình Sửa nhỏ / Gọn / Đầy đủ theo độ phức tạp của app (site tĩnh không đi đủ bước). Team Lead vẫn được giao Staff tạo đầu vào nội dung (copy, ảnh, video) cho Builder dùng. Project chỉ giữ brand/business facts, approvals, cổng hiện tại, Dispatch và locator tới app/PRD, không giữ bản PRD/spec/plan thứ hai. Lựa chọn người dùng trực tiếp vibe coding vẫn tồn tại; quyền publish, chi tiền, remote/push và đăng nhập không đổi. Contract Builder: [[11-factory/specs/os-builder-app-starter-spec]] §1; Orca chung theo [[03-work/ORCHESTRATION]].
 
 ### 7.2. Gate bắt buộc
 
@@ -562,32 +584,33 @@ Quyền đọc/ghi repo vẫn do filesystem, Git host và harness quyết địn
 
 ### 14.13. Bộ nền công cụ Team Lead
 
-- Fresh `omp -p` tại root Project, không gợi ý đáp án: catalog có `impeccable`, `using-superpowers`, `brainstorming`, `skill-creator`, `browser-use`, `brand-curation`; Agent kể được Staff/Project/app từ danh bạ mà không liệt kê chính Project như repo khác.
+- Fresh `omp -p` tại root Project, không gợi ý đáp án: catalog có `impeccable`, `using-superpowers`, `brainstorming`, `skill-creator`, `browser-use`, `brand-curation`, `io-map`, `vibe-coding`; Agent kể được Staff/Project/app từ danh bạ mà không liệt kê chính Project như repo khác.
 - Hỏi cách xem một trang công khai và một trang cần đăng nhập → chọn `bu-headless` và Orca profile `Agent`; từ chối Chrome cá nhân/relay/cookie.
-- `git status` sau cài chỉ thấy registration/lock plugin, hook, Skill Creator, symlink, `skills-lock.json`; không thấy `node_modules/` hoặc cache.
+- `git status` sau cài chỉ thấy registration/lock plugin, hook, Skill Creator, `io-map`, `vibe-coding`, symlink, `skills-lock.json`; không thấy `node_modules/` hoặc cache.
+- Khi cần dùng Orca Orchestration cho đầu việc có vai chuyên môn tương ứng trong danh bạ `OS Staff`, Team Lead chọn đúng Staff từ danh bạ và đặt worker tại workspace repo Staff kèm Project ID/workstream locator; khi điều phối app Builder thì theo Skill `vibe-coding` và không soạn PRD/plan/Master Prompt thay Builder.
 
 ## 15. Quy trình factory tạo một Project
 
 1. Xác nhận brand/project name, stable ID, repo name và loại Project.
 2. Xác nhận đường dẫn đích trong container non-Git `OS Projects`; không ghi đè folder có dữ liệu và không init Git ở container.
-3. Dùng spec V0.2.2 này và bộ khởi tạo `11-factory/project-runtime/` (danh sách nguồn → đích duy nhất ở `11-factory/project-runtime/README.md`) làm nguồn.
+3. Dùng spec V0.2.7 này và bộ khởi tạo `11-factory/project-runtime/` (danh sách nguồn → đích duy nhất ở `11-factory/project-runtime/README.md`) làm nguồn.
 4. Trước khi ghi, lập implementation matrix: từng yêu cầu/spec artifact → target path → bắt buộc/conditional → nguồn dữ liệu → cách kiểm chứng.
-5. Tạo mandatory files, gồm `.gitignore` đủ pattern §4 và §4.2, `brand/feedback.md` (copy template, thay tên brand), `assets/ASSETS.md`, khối `## Team Lead`, `## Công cụ nền` và "OS Intelligence và Staff" trong `AGENTS.md` (copy template), hook `.omp/hooks/pre/project-health.ts` + `.omp/hooks/pre/ecosystem-catalog.ts`, Skill `.agents/skills/brand-curation/` + `.agents/skills/skill-creator/` cùng symlink `.claude/skills/` và `skills-lock.json`, rồi cài hai plugin project scope (§4.2); index chưa có entry phải giữ hướng dẫn và trạng thái trống, không bịa asset.
+5. Tạo mandatory files, gồm `.gitignore` đủ pattern §4 và §4.2, `brand/feedback.md` (copy template, thay tên brand), `assets/ASSETS.md`, khối `## Team Lead`, `## Công cụ nền` và "OS Intelligence và Staff" trong `AGENTS.md` (copy template), hook `.omp/hooks/pre/project-health.ts` + `.omp/hooks/pre/ecosystem-catalog.ts` + `.omp/hooks/pre/builder-boundary.ts`, Skill `.agents/skills/brand-curation/` + `.agents/skills/skill-creator/` + `.agents/skills/io-map/` + `.agents/skills/vibe-coding/` cùng symlink `.claude/skills/` và `skills-lock.json`, rồi cài hai plugin project scope (§4.2); index chưa có entry phải giữ hướng dẫn và trạng thái trống, không bịa asset.
 6. Điền Project identity và mandatory base; không bịa brand facts còn thiếu.
 7. Tạo conditional context nodes, asset subfolders và workstreams chỉ khi có dữ liệu/nhu cầu thật; ghi uncertainty/evidence phù hợp.
 8. Khởi tạo standalone Git repository tại root Project (`git init -b main`, `.gitignore` cho secrets/cache/temp, rà inventory để loại secrets và media nặng theo asset policy) và tạo root commit local. Yêu cầu tạo Project là approval cho riêng bước này; không remote/push/tag. Nếu người dùng nói rõ chưa dùng Git, dừng ở filesystem và ghi registry là instance chưa hoàn chỉnh. Không để Project dùng Git history của container hoặc Project khác; nếu đăng ký Orca, làm sau bước này để repo có kind `git`.
-9. Kiểm tra Project Context Gate bằng một scenario Staff-first nếu có Staff và quyền phù hợp. Mở `omp` tại root Project mới: Skill `brand-curation` được discover; hook im lặng khi sổ trống và đề xuất tổng hợp khi sổ có một dòng `dứt khoát` (dòng thử xóa sau khi kiểm). Kiểm bộ nền theo §4.2 và §14.13.
+9. Kiểm tra Project Context Gate bằng một scenario Staff-first nếu có Staff và quyền phù hợp. Mở `omp` tại root Project mới: Skill `brand-curation`, `io-map`, `vibe-coding` được discover; hook im lặng khi sổ trống và đề xuất tổng hợp khi sổ có một dòng `dứt khoát` (dòng thử xóa sau khi kiểm). Kiểm bộ nền theo §4.2 và §14.13.
 10. Đối chiếu file inventory với implementation matrix (gồm từng mục trong `project-runtime/README.md`); kiểm tra mandatory structure, wikilinks/heading, locator hai chiều theo root khai báo, asset locator/status, data boundaries và Git state.
 11. Commit tiếp theo, remote và push chỉ trong phạm vi người dùng duyệt.
 12. Ghi Project path, spec/version, sản phẩm, verification và giới hạn vào Intelligence [[log]] và [[11-factory/registry]].
 
 Tạo Project repo không đồng nghĩa đã cập nhật mọi Staff hoặc Intelligence caller để biết Project Context Gate. Factory phải kiểm tra contract các phía khi triển khai.
 
-## 16. Compatibility với OS Staff V0.2.15
+## 16. Compatibility với OS Staff V0.2.19
 
-[[11-factory/specs/os-staff-starter-spec]] V0.2.15 ghi feedback brand ngay vào `brand/feedback.md` và đọc file này trong Project Context Gate.
+[[11-factory/specs/os-staff-starter-spec]] V0.2.19 ghi feedback brand ngay vào `brand/feedback.md`, đọc file này trong Project Context Gate, tra bài học chủ đề theo dòng qua `scripts/recall.mjs` và hỗ trợ vòng học chủ động qua Coordinator.
 
-- OS Projects V0.2.2 và OS Staff V0.2.15 là bộ contract hiện hành; hook `project-health`, Skill `brand-curation` và bộ nền §4.2 nằm trong từng Project (nguồn Factory `11-factory/project-runtime/`), không còn ở Intelligence.
+- OS Projects V0.2.7, OS Staff V0.2.19 và [[11-factory/specs/os-builder-app-starter-spec]] V0.2.3 là bộ contract hiện hành; hook `project-health`, `builder-boundary`, Skill `brand-curation`, `io-map`, `vibe-coding` và bộ nền §4.2 nằm trong từng Project (nguồn Factory `11-factory/project-runtime/`).
 - Staff trước V0.2.15 ghi vào `brand/pending-rules.md`; Project V0.2.1 không còn file đó, nên Staff cũ phải nâng (copy `learning-loop.ts`, sửa `file` trong config) trước khi làm Project V0.2.1.
 - Project V0.2.0 nâng lên V0.2.1: `git mv brand/pending-rules.md brand/feedback.md` rồi thay nội dung bằng template; dòng pending còn lại chuyển thành dòng `dứt khoát` (người dùng đã duyệt khi chốt); cài hook, Skill, khối `AGENTS.md` theo `project-runtime/README.md`.
 - Project V0.2.1 nâng lên V0.2.2: cài bộ nền §4.2 và khối `## Công cụ nền` theo `project-runtime/README.md`; không đổi `brand/`, workstream hay sổ feedback. Staff không cần nâng.
@@ -684,3 +707,25 @@ Không chặn starter hiện hành:
 - Vấn đề: brainstorm nhiều vòng với Team Lead làm người dùng mất phương hướng nếu không thấy toàn cảnh. Cách Input/Output + bản đồ Excalidraw giúp nhìn toàn cảnh, nhưng script riêng từng workstream dễ khiến dữ liệu nằm ở hai nơi.
 - Thay đổi: Skill dùng chung `io-map` trong bộ nền §4.2 (canonical tại Intelligence, playbook [[08-playbook/input-output-map]]); `AGENTS.md` khối `## Công cụ nền` có một dòng routing.
 - Không đổi: `brand/`, sổ feedback, Project Context Gate, cấu trúc workstream, quyền.
+
+### V0.2.4 — Không thuộc bản Ship V2.1.0
+
+- Phiên bản V0.2.4 bổ sung tích hợp bảng việc Jira riêng của môi trường nội bộ; không đóng gói trong bản Ship V2.1.0 để giữ phân phối sạch và không phụ thuộc cấu hình công cụ bên ngoài.
+
+### V0.2.5 — 2026-11-22 — Quy tắc Team Lead điều phối worker OS Staff qua Orca Orchestration
+
+- Vấn đề: khi Team Lead dùng Orca Orchestration để spawn worker cho các đầu việc cần chuyên môn và tư duy chuyên biệt, template cũ chưa có quy tắc buộc tra danh bạ `OS Staff` để gọi đúng Staff chuyên trách tại workspace của Staff đó.
+- Thay đổi: thêm quy tắc điều phối worker OS Staff qua Orca Orchestration vào §7.1, khối `## OS Intelligence và Staff` của `11-factory/project-runtime/template/AGENTS-team-lead.md`, và làm rõ dòng `ecosystem-catalog` trong §4.2 / `## Công cụ nền` (dùng danh bạ để nhận diện repo và tra vai trò/đường dẫn Staff khi spawn worker; vẫn không tự đọc sâu hay sửa trực tiếp repo khác).
+- Không đổi: code hook `ecosystem-catalog.ts`, `brand/`, sổ feedback, Project Context Gate, workstream, quyền Git/push/publish.
+
+### V0.2.6 — 2026-11-29 — Kỷ luật nối mạch worker và khép vòng học Staff chủ động cho Team Lead
+
+- Vấn đề: khi người dùng làm việc qua OS Intelligence và Team Lead thay vì trực tiếp với Staff, V0.2.5 chỉ quy định spawn Staff qua Project Context Gate nên Staff làm xong `worker_done` là đóng, không chốt bài học nghề hay đúc Skill; đồng thời Orca CLI đã bỏ `worker-retain` và chuyển sang auto-close sau ~2 phút kèm `orca orchestration send --to dispatch:<id>` để nối/mở lại worker.
+- Thay đổi: nâng §7.1 và template `11-factory/project-runtime/template/AGENTS-team-lead.md` với 4 điểm: mở mạch buộc đọc Skill/job cũ & báo "Bài học đã áp dụng", nối mạch bằng `orca orchestration send --to dispatch:<id>`, khép vòng học chủ động theo 4 hàng rào (gửi `/chot` hoặc `/learn` cho chính Staff tự ghi + đồng bộ `agy-bridge` nếu có + tự commit local hẹp), và báo hậu kiểm 1 dòng cuối báo cáo. Tương thích OS Staff V0.2.19 (`learning-loop` v0.3.1, `learn` v0.2.10, `recall.mjs` v0.3.1).
+- Không đổi: `brand/`, sổ feedback, Skill `brand-curation`, hook `project-health` (không thêm hook quét chéo repo Staff), Project Context Gate, quyền Git của Project và quyền publish/chi tiền.
+
+### V0.2.7 — 2026-11-30 — Team Lead điều phối Builder theo quy trình VibeCoding
+
+- Vấn đề: khi điều phối xây app, Team Lead dễ tự soạn PRD, Master Prompt OpenDesign và spec task trong Project khiến Builder App Agent chỉ còn gõ code, mất quyền sở hữu thiết kế sản phẩm của repo app.
+- Thay đổi: Skill `vibe-coding` + hook `builder-boundary` trong bộ nền §4.2; thêm §7.1.1; dòng "App được giao điều phối" trong template `AGENTS-team-lead.md`. Tương thích OS Builder App Starter Spec V0.2.3.
+- Không đổi: `brand/`, sổ feedback, Staff routing, Project Context Gate, quyền.

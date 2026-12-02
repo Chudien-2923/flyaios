@@ -2,10 +2,10 @@
 
 - **Phiên bản hiện hành:** V0.2.3.
 - **Ngày chốt:** theo lịch sử phiên bản tại §17.
-- **Trạng thái:** V0.2.3 thêm cơ chế giữ Markdown đúng hiện trạng: hook `freshness` đầu session, sổ đối soát session ngoài Git, chế độ old-session của `pre-compact` và quy tắc một fact một nơi (§10.4). Giữ kiến trúc Skill portable (V0.2.1) và session JSONL/resume locator (V0.2.2). Trạng thái triển khai/runtime của instance được ghi tại [[11-factory/registry]].
+- **Trạng thái:** V0.2.3 giữ cơ chế giữ Markdown đúng hiện trạng (hook `freshness` đầu session, sổ đối soát session ngoài Git, chế độ old-session của `pre-compact`, quy tắc một fact một nơi §10.4), kiến trúc Skill portable (V0.2.1), session JSONL/resume locator (V0.2.2), bổ sung Skill điều phối app `vibe-coding`, hook `builder-boundary` và cầu nối tùy chọn `11-factory/agy-bridge/` cho Antigravity CLI (`agy`). Trạng thái triển khai/runtime của instance được ghi tại [[11-factory/registry]].
 - **Nơi duy trì hiện tại:** OS Intelligence `11-factory/specs/os-intelligence-starter-spec.md`.
 - **Instance:** clean Ship instance; root resolve theo sibling folders, không hard-code đường dẫn máy.
-- **Compatibility hiện hành:** [[11-factory/specs/os-staff-starter-spec]] V0.2.16, [[11-factory/specs/os-projects-starter-spec]] V0.2.3, [[11-factory/specs/os-builder-app-starter-spec]] V0.2.2.
+- **Compatibility hiện hành:** [[11-factory/specs/os-staff-starter-spec]] V0.2.19, [[11-factory/specs/os-projects-starter-spec]] V0.2.7, [[11-factory/specs/os-builder-app-starter-spec]] V0.2.3.
 
 > OS Intelligence là Chief of Staff AI của người dùng: hiểu người dùng, cùng nghiên cứu và phát triển ý tưởng, tích lũy tri thức, điều phối Staff, đồng thời thiết kế và duy trì FlyAIOS.
 
