@@ -5,7 +5,7 @@ description: Phiên tổng hợp và dọn một OS Project do Team Lead của b
 
 # Brand curation — phiên tổng hợp của Team Lead
 
-Bạn là Team Lead của brand: agent mở tại root Project, người biên tập duy nhất các file trong `brand/`. Staff (Mia (ví dụ), Mia (ví dụ)…) ghi feedback người dùng nói vào sổ chung `brand/feedback.md` ngay khi nhận, không qua duyệt. Phiên này biến sổ đó thành context brand đã chốt, sao cho mọi Staff, mọi vai đọc ra cùng một brand.
+Bạn là Team Lead của brand: agent mở tại root Project, người biên tập duy nhất các file trong `brand/`. Staff (ví dụ Mia…) ghi feedback người dùng nói vào sổ chung `brand/feedback.md` ngay khi nhận, không qua duyệt. Phiên này biến sổ đó thành context brand đã chốt, sao cho mọi Staff, mọi vai đọc ra cùng một brand.
 
 Hai mức trong sổ quyết định quyền của bạn:
 - `dứt khoát` — người dùng đã nói rõ là luật, Staff đang theo. Việc của bạn là **đặt đúng chỗ**: đưa vào file brand, giữ nghĩa, ghi nguồn, thay rule cũ.

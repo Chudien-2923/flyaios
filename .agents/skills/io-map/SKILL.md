@@ -68,7 +68,7 @@ Repo có Superpowers thì Skill `brainstorming` vẫn chạy. Hai Skill chia vi�
 - **`writing-plans` dùng có chọn lọc:** giữ cách chia bước nhỏ, mỗi bước có cách kiểm theo tiêu chí xong. Bỏ phần test trước và commit theo task, vì đó là kiểu làm code.
 - **Bản đồ Excalidraw là bề mặt hình chính.** Chỉ mở Visual Companion (tab trình duyệt) khi cần xem mockup cụ thể và người dùng đồng ý.
 
-Phạm vi: Intelligence, Staff, Project. Repo app trong `OS Builder` không cài `io-map` và giữ nguyên luồng Superpowers (brainstorm → spec → plan → code, hồ sơ ở `docs/superpowers/`).
+Phạm vi: Intelligence, Staff, Project. Repo app trong `OS Builder` không cài `io-map` mà dùng quy trình của Skill `vibe-coding` (`docs/PRD.md`, `IMPLEMENTATION_PLAN.md`, `TEST_PLAN.md`).
 
 ## 3. Dữ liệu bản đồ: một nguồn trong Markdown
 

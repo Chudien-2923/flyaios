@@ -13,10 +13,9 @@ Mặc định: **reuse trong cùng feedback loop, fresh tại natural gate**.
 
 ## Cùng feedback loop
 
-- Dispatch còn active: gửi input, câu trả lời và correction vào đúng worker/Dispatch.
-- Attempt đã settlement nhưng correction vẫn dành cho cùng output: reuse cùng terminal/worker bằng authority mới theo runtime guide; không tái sử dụng lifecycle ID cũ.
+- Dispatch còn active hoặc worker vừa hoàn thành/tự đóng nhưng correction vẫn dành cho cùng output: nối tiếp đúng mạch bằng `orca orchestration send --to dispatch:<dispatch_id>` theo runtime guide (Orca tự mở lại mạch cũ làm follow-up Task thay cho lệnh `worker-retain` đã bỏ).
 - Timeout, mất kết nối hoặc trạng thái chưa xác minh không chứng minh worker đã thoát. Inspect/recover trước khi tạo bản sao.
-- Retain worker khi có follow-up gần; release khi output đã được chấp nhận, việc đóng/hoãn hoặc không còn nhu cầu tra cứu. Quyết định ngay lúc nghiệm thu khi terminal còn mở; không giữ vô thời hạn.
+- Chỉ dùng `--keep-open` / `worker-keep-open` khi người dùng muốn xem/chat trực tiếp; không giữ tab mở vô thời hạn.
 
 ## Natural gate
 
@@ -26,7 +25,7 @@ Fresh worker hợp lệ khi một slice/subsystem đã có:
 2. Durable receipt nêu outcome, phần đã làm, invariants, evidence, blocker/non-claim và context kế tiếp.
 3. Ownership của bước mới rõ; worker mới không phải dựng lại toàn bộ lịch sử.
 
-Retain terminal cũ để hỏi lại không bắt buộc slice kế tiếp tiếp tục dùng terminal đó.
+Giữ mạch cũ để hỏi lại không bắt buộc slice kế tiếp tiếp tục dùng worker đó.
 
 ## Context và autocompact
 
@@ -51,7 +50,7 @@ Cần ít nhất một lý do thật:
 | Tình huống | Hành vi đúng |
 | --- | --- |
 | Worker đang làm và hỏi input | Reply vào cùng Dispatch |
-| Worker vừa hoàn thành, nhận correction cho cùng artifact | Authority mới trên cùng worker/terminal |
+| Worker vừa hoàn thành/tự đóng, nhận correction cho cùng artifact | Nối mạch bằng `orca orchestration send --to dispatch:<dispatch_id>` |
 | Worker timeout hoặc trạng thái chưa xác minh | Inspect/recover; không duplicate |
 | Slice mới sau receipt đã nghiệm thu | Fresh worker được phép |
 | Hai deliverable độc lập đủ ba boundary | Có thể chạy song song |
