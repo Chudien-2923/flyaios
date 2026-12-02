@@ -26,7 +26,7 @@ test("converts OMP server entries to the agy schema", () => {
 					canva: { type: "http", url: "https://mcp.canva.com/mcp", timeout: 5, instructions: "x", oauth: { scope: "a" } },
 					rea: { type: "stdio", command: "rea", args: ["mcp"], env: { A: "1" }, enabled: false },
 					penpot: { type: "sse", url: "http://localhost:9001/mcp/stream?userToken=t" },
-					composio: { type: "http", url: "https://c.dev/mcp", headers: { "x-key": "k" } },
+					remoteApi: { type: "http", url: "https://c.dev/mcp", headers: { "x-key": "k" } },
 				},
 			},
 			[],
@@ -35,7 +35,7 @@ test("converts OMP server entries to the agy schema", () => {
 		canva: { serverUrl: "https://mcp.canva.com/mcp" },
 		rea: { command: "rea", args: ["mcp"], env: { A: "1" }, disabled: true },
 		penpot: { command: "npx", args: ["-y", "mcp-remote", "http://localhost:9001/mcp/stream?userToken=t"] },
-		composio: { serverUrl: "https://c.dev/mcp", headers: { "x-key": "k" } },
+		remoteApi: { serverUrl: "https://c.dev/mcp", headers: { "x-key": "k" } },
 	});
 	expect(convertMcp({ mcpServers: { figma: { type: "http", url: "u" } } }, ["figma"])).toEqual({ figma: { serverUrl: "u", disabled: true } });
 });
