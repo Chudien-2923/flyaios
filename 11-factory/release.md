@@ -77,7 +77,11 @@ V2.0.0 đổi tên thành FlyAIOS và đổi bố cục: gốc repo giờ chính
 - **Builder App V0.2.3:** chuẩn hóa quy trình VibeCoding thành Skill `vibe-coding` 3 cấp (Sửa nhỏ / Gọn / Đầy đủ) và 4 file chuẩn trong repo app (`docs/PRD.md`, `IMPLEMENTATION_PLAN.md`, `docs/opendesign/MASTER_PROMPT.md`, `TEST_PLAN.md`), hỗ trợ cả người dùng trực tiếp vibe coding lẫn điều phối qua Orca; `create-app.ts` v0.2.3 tự copy Skill `vibe-coding`.
 - **Intelligence & trải nghiệm chung:** thêm cầu nối tùy chọn `11-factory/agy-bridge/` cho Antigravity CLI (`agy`) dùng lại hook/Skill/plugin/MCP của OMP; thêm bản hướng dẫn sạch `11-factory/flyaios-team-lead-guide.md`; thêm kinh nghiệm nghiệm thu output sáng tạo `09-knowledge/creative-output-acceptance.md`; cập nhật `io-map` và `session-ledger` v0.1.3; sửa bảng chủ sở hữu file trong `INSTALL.md` để tách `03-work/ORCHESTRATION.md` về nhóm `Của hệ thống`.
 - **Không đóng gói trong Ship V2.1.0:** tích hợp bảng việc Jira (Staff V0.2.17 / Projects V0.2.4) để giữ phân phối sạch và không phụ thuộc cấu hình ngoài.
-- **Kiểm chứng:** sẽ điền kết quả kiểm chứng thực tế sau vòng xác minh V2.1.0.
+- **Kiểm chứng trên bản local trước khi phát hành:**
+  - `bun test 11-factory`: **282 pass, 0 fail** trên 21 file; `freshness-cli.ts check`: **0 finding, 0 lỗi**; **180 wikilink/heading** không gãy; **10/10 Skill** hợp lệ theo `quick_validate.py` và 10 Claude adapter đúng realpath; quét dữ liệu riêng & thành phần loại trừ sạch; không sửa bất kỳ file nhóm `Của người dùng` nào so với `v2.0.0`.
+  - Phiên Oh My Pi 19.4.1 thật nâng cấp `v2.0.0 → v2.1.0` có dữ liệu người dùng (`USER.md` kèm thay đổi chưa commit, `log.md`, `catalog.md`, dòng instance trong `registry.md`): tạo nhánh sao lưu, merge sạch giữ nguyên dữ liệu người dùng và dòng instance, nâng `03-work/ORCHESTRATION.md`, 282/282 test pass.
+  - Ba phiên Oh My Pi 19.4.1 mới chỉ đọc trên bản sạch (mô phỏng máy chỉ dùng OMP không có `agy`): tạo Staff V0.2.19, tạo Project V0.2.7 và tạo/điều phối Builder App V0.2.3 + `vibe-coding` đều route đúng spec/Skill/hook, không mutation.
+- **Chưa kiểm:** máy sạch chưa có marketplace plugin, chạy thật `agy-bridge/sync.ts --install` trên máy chưa từng cài `agy`, Claude Code và Codex runtime.
 
 ### V2.0.0
 

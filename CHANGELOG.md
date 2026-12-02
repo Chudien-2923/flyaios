@@ -32,7 +32,12 @@ Mọi thay đổi đáng kể của FlyAIOS (trước V2.0.0 tên là AI OS Ecos
 
 ### Đã kiểm chứng
 
-- (Sẽ điền kết quả kiểm chứng thực tế sau khi chạy bộ xác minh V2.1.0.)
+- `bun test 11-factory`: **282 pass, 0 fail** trên 21 file (gồm `intelligence-runtime`, `staff-runtime`, `project-runtime`, `shared-runtime`, `builder-runtime` và `agy-bridge`); `freshness-cli.ts check`: **0 finding, 0 lỗi**.
+- **10/10 Skill** pass `quick_validate.py`, **10/10 symlink** `.claude/skills/*` resolve đúng realpath, `skill-creator` khớp 100% upstream, `bu-headless` thực thi được; **180 wikilink/heading** mở được (0 gãy); quét dữ liệu riêng & thành phần loại trừ trả **0 kết quả**; 0 file thuộc nhóm `Của người dùng` thay đổi so với `v2.0.0`.
+- Phiên Oh My Pi 19.4.1 thật trong bản thử sạch:
+  - Nâng cấp `v2.0.0 → v2.1.0` khi đã có dữ liệu người dùng (`USER.md` gồm cả thay đổi chưa commit, `log.md`, `11-factory/catalog.md`, dòng instance trong `11-factory/registry.md`): tự commit trước cập nhật, tạo nhánh sao lưu `backup/2026-12-02-truoc-v2.1.0`, merge tag sạch, giữ nguyên 100% dữ liệu người dùng và dòng instance, nâng `03-work/ORCHESTRATION.md` lên bản mới, 282/282 test pass.
+  - Ba ca đọc thử trên bản clone sạch (mô phỏng máy chỉ dùng OMP không có `agy`): tạo Staff V0.2.19, tạo Project V0.2.7 và tạo/điều phối Builder App V0.2.3 + `vibe-coding` đều route đúng spec/hook/Skill, không đòi Jira `task-board`, không ghi file ngoài phạm vi.
+- Chưa kiểm trên máy sạch chưa có marketplace plugin, chưa chạy `agy-bridge/sync.ts --install` vào `~/.gemini` của máy sạch, chưa kiểm Claude Code hoặc Codex runtime.
 
 ## [V2.0.0] — 2026-11-24
 
