@@ -2,7 +2,7 @@
 
 - Source version: V2.1.0
 - Updated: 2026-12-02
-- Distribution status: bản chuẩn bị local cho V2.1.0 (chưa phát hành công khai; bản công khai gần nhất là tag `v2.0.0` tại https://github.com/Chudien-2923/flyaios)
+- Distribution status: phát hành công khai từ tag `v2.1.0` tại https://github.com/Chudien-2923/flyaios
 - Intelligence contract: V0.2.3
 - Staff contract: V0.2.19
 - Projects contract: V0.2.7
