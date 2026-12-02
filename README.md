@@ -6,13 +6,13 @@ Tài liệu dành chủ yếu cho học viên Việt Nam nên phần hướng d�
 
 ## Phiên bản hiện hành
 
-- FlyAIOS: **V2.0.0**
+- FlyAIOS: **V2.1.0**
 - OS Intelligence contract: **V0.2.3**
-- OS Staff contract: **V0.2.16**
-- OS Projects contract: **V0.2.3**
-- OS Builder App contract: **V0.2.2**
+- OS Staff contract: **V0.2.19**
+- OS Projects contract: **V0.2.7**
+- OS Builder App contract: **V0.2.3**
 
-Thay đổi theo từng release được ghi tại [CHANGELOG.md](CHANGELOG.md). Contract chi tiết của component và quy trình phát hành nằm trong [`11-factory/`](11-factory/).
+Thay đổi theo từng release được ghi tại [CHANGELOG.md](CHANGELOG.md). Contract chi tiết của component, hướng dẫn tổng quan Team Lead ([`11-factory/flyaios-team-lead-guide.md`](11-factory/flyaios-team-lead-guide.md)) và quy trình phát hành nằm trong [`11-factory/`](11-factory/).
 
 ## Cài đặt
 
@@ -42,7 +42,7 @@ Chỉ `OS Intelligence` là Git repo. Ba folder còn lại là container tổ ch
 
 ## Ưu tiên Oh My Pi
 
-Ship dùng **Oh My Pi (OMP)** làm harness chính: các hook tự động (giữ Markdown đúng hiện trạng, vòng học của Staff, danh bạ hệ sinh thái, sức khỏe Project, cổng kiểm tra của app) chỉ chạy trong OMP. Codex hoặc Claude Code vẫn đọc được Markdown và Skill, nhưng không chạy hook; khi đó các bước hook làm hộ phải làm tay theo spec.
+Ship dùng **Oh My Pi (OMP)** làm harness chính: các hook tự động (giữ Markdown đúng hiện trạng, vòng học của Staff, danh bạ hệ sinh thái, sức khỏe Project, nhắc ranh giới Builder, cổng kiểm tra của app) chạy trong OMP. Nếu dùng thêm **Antigravity CLI (`agy`)**, bạn có thể bật cầu nối tùy chọn `11-factory/agy-bridge/` (xem [INSTALL.md](INSTALL.md)) để dùng lại cùng bộ hook, Skill, plugin và MCP cấu hình ở phía OMP. Codex hoặc Claude Code vẫn đọc được Markdown và Skill, nhưng không chạy hook; khi đó các bước hook làm hộ phải làm tay theo spec.
 
 ## Bắt đầu sử dụng
 
@@ -78,8 +78,9 @@ V2.0.0 là major release: đổi tên thành FlyAIOS và đổi bố cục, gố
 
 Anthropic `skill-creator` đi kèm vẫn giữ upstream Apache-2.0 license tại `.agents/skills/skill-creator/LICENSE.txt`. Release này chưa khai báo repository-wide license riêng.
 
-Bundled Skills của Intelligence:
+Bundled Skills của Intelligence (10 Skills):
 
+- `/skill:vibe-coding` — quy trình VibeCoding 3 cấp (Sửa nhỏ / Gọn / Đầy đủ) cho app Builder, dùng được cả khi trực tiếp làm lẫn khi OS Intelligence / Team Lead điều phối qua Orca.
 - `/skill:pre-compact` và `/skill:close` — continuity trước compact hoặc đổi session; đối soát session cũ do hook `freshness` báo.
 - `/skill:repo-reconcile` — audit stale information/history và đề xuất cleanup có approval gate.
 - `/skill:sync-worktrees-from-main`, `/skill:merge-worktrees-into-main`, `/skill:sync-main-with-worktrees` — đồng bộ local `main` và worktrees theo từng hướng.

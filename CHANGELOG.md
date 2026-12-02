@@ -2,6 +2,38 @@
 
 Mọi thay đổi đáng kể của FlyAIOS (trước V2.0.0 tên là AI OS Ecosystem Ship) được ghi tại đây. Ship dùng SemVer độc lập với version của OS Intelligence, Staff, Projects và Builder App.
 
+## [V2.1.0] — 2026-12-02
+
+### Đã thêm
+
+- **Skill `vibe-coding`** (canonical tại `.agents/skills/vibe-coding/` + symlink `.claude/skills/vibe-coding`) chuẩn hóa quy trình xây app 3 cấp (*Sửa nhỏ / Gọn / Đầy đủ*) và 4 file chuẩn trong repo app (`docs/PRD.md`, `IMPLEMENTATION_PLAN.md`, `docs/opendesign/MASTER_PROMPT.md`, `TEST_PLAN.md`), dùng được cả khi trực tiếp vibe coding lẫn khi OS Intelligence / Team Lead điều phối Builder App Agent qua Orca.
+- **Hook `builder-boundary`** (`11-factory/shared-runtime/builder-boundary.ts`, cài sẵn tại `.omp/hooks/pre/builder-boundary.ts`) nhắc khi coordinator ghi file kiểu PRD/plan/Master Prompt/test plan ngoài repo app.
+- **Bộ tra bài học theo dòng `scripts/recall.mjs`** (`11-factory/staff-runtime/recall.mjs` v0.3.1) cho OS Staff: giao từng dòng bài học chủ đề theo điều kiện `khi:` đúng lúc, hỗ trợ CLI `node scripts/recall.mjs` cho mọi harness và bóc vỏ bao Orca Orchestration (`stripOrcaEnvelope`).
+- **Cầu nối tùy chọn `11-factory/agy-bridge/`** giúp Antigravity CLI (`agy`) dùng lại hook, Skill, plugin và MCP cấu hình ở phía OMP (`bun 11-factory/agy-bridge/sync.ts --install && --all`).
+- **Hướng dẫn hệ thống cho Team Lead** (`11-factory/flyaios-team-lead-guide.md`) tổng hợp kiến trúc 4 lớp, ownership, điều phối Orca và quyền hạn trong một file sạch.
+- **Kinh nghiệm nghiệm thu output sáng tạo** (`09-knowledge/creative-output-acceptance.md`): xem chuyển động và nghe âm thanh thật cho video, so với gu người dùng đã chốt thay vì chỉ dựa vào ảnh tĩnh hay chỉ số tự động.
+
+### Đã thay đổi
+
+- **OS Staff V0.2.16 → V0.2.19:** nâng `learning-loop.ts` lên v0.3.1 (giao bài học chủ đề theo dòng có `khi:`, bóc vỏ bao Orca lượt 1 & 2+, tắt nhắc `stale` trong phiên worker, cô lập `/chot` chỉ xét phiên hiện tại và cô lập `jobs/` theo Project ID/slug) và `learn.ts` lên v0.2.10 (nhận `/learn` qua Orca, mở thẩm quyền duyệt cho Coordinator theo 4 hàng rào cùng ngoại lệ commit local hẹp cho riêng vòng học — tuyệt đối không push).
+- **OS Projects V0.2.3 → V0.2.7:** Team Lead tra danh bạ `OS Staff` để spawn đúng Staff tại workspace Staff, nối mạch worker bằng `orca orchestration send --to dispatch:<id>` (thay `worker-retain` đã bỏ), khép vòng học chủ động cho Staff theo 4 hàng rào + báo hậu kiểm 1 dòng, và điều phối app Builder bằng `vibe-coding` + `builder-boundary`.
+- **OS Builder App V0.2.2 → V0.2.3:** `create-app.ts` v0.2.3 copy sẵn Skill `vibe-coding`, template `AGENTS.md` cập nhật routing mới và vai trò khi được điều phối qua Orca.
+- **OS Intelligence V0.2.3:** cập nhật `03-work/ORCHESTRATION.md` (Staff routing, Builder `vibe-coding`, `orca orchestration send`, khép vòng học 4 hàng rào, nghiệm thu sáng tạo, worker `agy`), cập nhật `io-map` (tối giản khối và chuẩn hóa hiển thị) và `session-ledger.ts` v0.1.3 (hỗ trợ cả phiên OMP lẫn `agy` và symlink workspace).
+- **Lưu ý phạm vi:** tích hợp bảng việc Jira (Staff V0.2.17 / Projects V0.2.4) không thuộc bản Ship V2.1.0 để giữ phân phối sạch và không phụ thuộc cấu hình ngoài.
+
+### Đã sửa
+
+- `INSTALL.md`: tách `03-work/ORCHESTRATION.md`, `11-factory/flyaios-team-lead-guide.md` và `11-factory/agy-bridge/` vào nhóm `Của hệ thống` trong bảng chủ sở hữu file (thay vì gộp chung cả `03-work/` vào `Của người dùng`), giúp người dùng cập nhật từ V2.0.0 nhận đúng quy tắc điều phối mới.
+
+### Nâng cấp
+
+- Tương thích ngược từ V2.0.0: mở Agent trong `OS Intelligence` và nói **"Cập nhật FlyAIOS"** theo `INSTALL.md`. Các repo con trong `OS Staff/`, `OS Projects/`, `OS Builder/` không tự nâng theo; nâng từng repo khi cần theo spec mới.
+- **File dễ xung đột khi cập nhật:** `AGENTS.md`, `03-work/ORCHESTRATION.md`, `INSTALL.md`, `README.md`, `11-factory/registry.md`, `11-factory/index.md`.
+
+### Đã kiểm chứng
+
+- (Sẽ điền kết quả kiểm chứng thực tế sau khi chạy bộ xác minh V2.1.0.)
+
 ## [V2.0.0] — 2026-11-24
 
 ### Đã thay đổi

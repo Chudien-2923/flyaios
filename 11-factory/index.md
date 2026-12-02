@@ -7,23 +7,25 @@ Factory là chức năng của OS Intelligence. Nó duy trì specs/version, tạ
 - [[11-factory/release]] — Ship release hiện hành, component matrix và hướng dẫn nâng cấp.
 - [[11-factory/registry]] — instances đã được tạo trong bản của người dùng này.
 - [[11-factory/catalog]] — danh bạ Staff/Project/app (ID, một câu mục đích, locator); hook `ecosystem-catalog` chèn danh bạ này vào các repo con.
-- [[11-factory/specs/os-intelligence-starter-spec]] — Intelligence V0.2.3: hook `freshness` giữ Markdown đúng hiện trạng (§10.4).
-- [[11-factory/specs/os-staff-starter-spec]] — Staff V0.2.16: learning loop và `/learn` bằng hook OMP, bộ nền Impeccable + Superpowers, Browser Use qua `bu-headless`, danh bạ, sổ feedback brand, Skill `io-map`. Quy trình tạo ở §12.
-- [[11-factory/specs/os-projects-starter-spec]] — Projects V0.2.3: Team Lead biên tập `brand/`, sổ `brand/feedback.md`, bộ nền công cụ như Staff (§4.2). Quy trình tạo ở §15.
-- [[11-factory/specs/os-builder-app-starter-spec]] — Builder App V0.2.2: repo app để người dùng vibe coding trực tiếp; quy trình tạo ở §2.
+- [[11-factory/flyaios-team-lead-guide]] — hướng dẫn hệ thống 4 lớp cho Team Lead và mọi Agent làm việc trong FlyAIOS.
+- [[11-factory/specs/os-intelligence-starter-spec]] — Intelligence V0.2.3: hook `freshness` giữ Markdown đúng hiện trạng (§10.4), Skill `vibe-coding`, hook `builder-boundary` và tùy chọn `agy-bridge`.
+- [[11-factory/specs/os-staff-starter-spec]] — Staff V0.2.19: learning loop giao bài học chủ đề theo dòng (`scripts/recall.mjs`, `khi:`), khép vòng học trong phiên điều phối Orca (4 hàng rào + commit local hẹp), `/learn`, Impeccable + Superpowers, Browser Use qua `bu-headless`, danh bạ, sổ feedback brand, Skill `io-map`. Quy trình tạo ở §12.
+- [[11-factory/specs/os-projects-starter-spec]] — Projects V0.2.7: Team Lead biên tập `brand/`, sổ `brand/feedback.md`, định tuyến Staff & khép vòng học qua `orca orchestration send`, điều phối app Builder bằng `vibe-coding` + `builder-boundary`, bộ nền công cụ (§4.2). Quy trình tạo ở §15.
+- [[11-factory/specs/os-builder-app-starter-spec]] — Builder App V0.2.3: Skill `vibe-coding` 3 cấp quy trình (Sửa nhỏ / Gọn / Đầy đủ), trực tiếp vibe coding hoặc điều phối qua Orca; quy trình tạo ở §2.
 - [[log]] — lịch sử thay đổi có ý nghĩa; không thay spec/registry.
 
 ## Runtime đi kèm
 
-Mã nguồn hook/script nằm trong `11-factory/`; Factory copy vào repo con theo spec. Hook chỉ chạy trong Oh My Pi (OMP); Codex/Claude Code vẫn đọc được Markdown và Skill nhưng không chạy hook.
+Mã nguồn hook/script nằm trong `11-factory/`; Factory copy vào repo con theo spec. Hook chạy trong Oh My Pi (OMP), và tùy chọn chạy trên Antigravity CLI (`agy`) qua cầu nối `11-factory/agy-bridge/`; Codex/Claude Code vẫn đọc được Markdown và Skill nhưng không chạy hook.
 
 | Thư mục | Nội dung | Test |
 | --- | --- | --- |
-| `intelligence-runtime/` | Hook `freshness` của chính Intelligence (cài qua `.omp/hooks/pre/freshness.ts`), CLI `freshness-cli.ts pending\|check\|mark\|baseline`; cấu hình `.omp/freshness.json`, sổ `.omp/state/` ngoài Git | `bun test 11-factory/intelligence-runtime` |
-| `staff-runtime/` | Hook `learning-loop` và adapter `/learn` cho Staff | `bun test 11-factory/staff-runtime` |
-| `project-runtime/` | Hook `project-health`, Skill `brand-curation`, template sổ feedback và khối `AGENTS.md` Team Lead; bảng nguồn → đích ở `project-runtime/README.md` | `bun test 11-factory/project-runtime` |
-| `shared-runtime/` | Hook `ecosystem-catalog` cho Staff/Project/app; script `bu-headless` (Browser Use trên Chromium headless riêng, macOS); test của Skill `io-map` | `bun test 11-factory/shared-runtime` |
-| `builder-runtime/` | `create-app.ts` dựng repo app, hook `check-gate.ts`, `template/` | `bun test 11-factory/builder-runtime` |
+| `intelligence-runtime/` | Hook `freshness` của chính Intelligence (cài qua `.omp/hooks/pre/freshness.ts`), CLI `freshness-cli.ts pending\|check\|mark\|baseline`, `session-ledger` v0.1.3 (hỗ trợ cả phiên OMP lẫn `agy`); cấu hình `.omp/freshness.json`, sổ `.omp/state/` ngoài Git | `bun test 11-factory/intelligence-runtime` |
+| `staff-runtime/` | Hook `learning-loop` v0.3.1, bộ tra bài học `recall.mjs` v0.3.1 và adapter `/learn` v0.2.10 cho Staff | `bun test 11-factory/staff-runtime` |
+| `project-runtime/` | Hook `project-health`, Skill `brand-curation`, template sổ feedback và khối `AGENTS.md` Team Lead V0.2.7; bảng nguồn → đích ở `project-runtime/README.md` | `bun test 11-factory/project-runtime` |
+| `shared-runtime/` | Hook `ecosystem-catalog`, hook `builder-boundary` (nhắc ranh giới Builder cho Intelligence/Project); script `bu-headless` (Browser Use trên Chromium headless riêng, macOS); test của Skill `io-map` | `bun test 11-factory/shared-runtime` |
+| `builder-runtime/` | `create-app.ts` v0.2.3 dựng repo app (gồm Skill `vibe-coding`), hook `check-gate.ts`, `template/` | `bun test 11-factory/builder-runtime` |
+| `agy-bridge/` | Cầu nối tùy chọn giúp Antigravity CLI (`agy`) dùng lại hook, Skill, plugin và MCP cấu hình ở phía OMP (`sync.ts --install`, `sync.ts --all`) | `bun test 11-factory/agy-bridge` |
 
 Công cụ cần cài trên máy (OMP, Bun, Git, Orca, plugin, Browser Use, phần riêng của Builder) ở README gốc của Ship.
 

@@ -39,12 +39,13 @@ Folder hiện tại (cwd) là folder chứa. Xét theo thứ tự:
 | Git | `git --version` | macOS: `xcode-select --install` | Có |
 | Bun | `bun --version` | `curl -fsSL https://bun.sh/install \| bash` | Có (chạy hook, script, test) |
 | Oh My Pi (`omp`) | `omp --version` | Theo hướng dẫn chính thức tại https://omp.sh | Khuyến nghị |
+| Antigravity CLI (`agy`) + `agy-bridge` | `agy --version` | Tùy chọn: cài `agy`, rồi từ `OS Intelligence` chạy `bun 11-factory/agy-bridge/sync.ts --install && bun 11-factory/agy-bridge/sync.ts --all` để dùng lại hook, Skill, plugin và MCP của OMP trên `agy` | Không, chỉ khi muốn dùng thêm `agy` |
 | Browser Use + `bu-headless` | `command -v browser-use bu-headless` | Theo [hướng dẫn upstream](https://github.com/browser-use/browser-harness/blob/main/install.md), chạy `browser-use install`, rồi copy `OS Intelligence/11-factory/shared-runtime/bu-headless` vào một thư mục trong `PATH` (ví dụ `~/.local/bin/`) và `chmod +x` | Không, cần khi Staff/Project mở trang web |
 | Node ≥ 24.22.1, REA, plugin Logo Design + Ponytail | — | Theo spec Builder §2 và §4 sau khi cài | Không, chỉ khi tạo app Builder |
 
 Thiếu công cụ bắt buộc thì đưa đúng lệnh cài, giải thích một câu nó dùng để làm gì và chờ người dùng đồng ý.
 
-OMP không bắt buộc nhưng được khuyến nghị. Các hook tự động (giữ Markdown đúng hiện trạng, vòng học của Staff, danh bạ hệ sinh thái, sức khỏe Project, cổng kiểm tra của app) chỉ chạy trong OMP. Dùng Claude Code hoặc Codex thì Agent vẫn đọc được Markdown và Skill, nhưng các bước hook làm hộ phải làm tay theo spec. Nói rõ điều này với người dùng nếu họ không dùng OMP.
+OMP không bắt buộc nhưng được khuyến nghị. Các hook tự động (giữ Markdown đúng hiện trạng, vòng học của Staff, danh bạ hệ sinh thái, sức khỏe Project, nhắc ranh giới Builder, cổng kiểm tra của app) chạy trong OMP, và có thể chạy trên Antigravity CLI (`agy`) khi cài cầu nối tùy chọn `11-factory/agy-bridge/`. Dùng Claude Code hoặc Codex thì Agent vẫn đọc được Markdown và Skill, nhưng các bước hook làm hộ phải làm tay theo spec. Nói rõ điều này với người dùng nếu họ không dùng OMP.
 
 ### Bước 3. Tải FlyAIOS
 
@@ -70,6 +71,13 @@ bun 11-factory/intelligence-runtime/freshness-cli.ts baseline --since <YYYY-MM-D
 ```
 
 Lệnh `baseline` đánh dấu các phiên OMP cũ trước ngày cài, để lần đầu hook `freshness` không liệt kê hàng trăm phiên cần đối soát.
+
+Nếu người dùng có dùng thêm Antigravity CLI (`agy`) và đồng ý bật cầu nối `agy-bridge` (tùy chọn):
+
+```bash
+bun 11-factory/agy-bridge/sync.ts --install
+bun 11-factory/agy-bridge/sync.ts --all
+```
 
 Chỉ có Claude Code: hướng dẫn người dùng tự gõ trong Claude Code (đây là lệnh của Claude Code, Agent không chạy hộ được):
 
@@ -98,7 +106,7 @@ Người dùng nói "Cập nhật FlyAIOS". Làm trong `OS Intelligence`:
 2. **Xem có gì mới.** Chạy `git fetch --tags origin`, so `VERSION` với tag phát hành mới nhất (`vX.Y.Z`). Đã là bản mới nhất thì báo và dừng. Tóm tắt CHANGELOG giữa hai bản bằng tiếng Việt. Nếu số đầu tăng (bản major), đọc mục nâng cấp tương ứng trong `11-factory/release.md` và hỏi người dùng trước khi làm tiếp.
 3. **Lấy bản mới.** `git merge vX.Y.Z`: merge đúng tag phát hành, không merge `origin/main`.
 4. **Xử lý xung đột** theo bảng chủ sở hữu file bên dưới. Mỗi xung đột ghi lại để báo ở bước 6.
-5. **Kiểm tra.** `bun test 11-factory`. Lỗi thì báo, đề xuất quay về nhánh sao lưu (`git reset --hard backup/…`) và chỉ quay về khi người dùng đồng ý.
+5. **Kiểm tra.** `bun test 11-factory`. Nếu người dùng có bật `agy-bridge`, chạy thêm `bun 11-factory/agy-bridge/sync.ts --all` để đồng bộ Skill và hook mới sang `agy`. Lỗi thì báo, đề xuất quay về nhánh sao lưu (`git reset --hard backup/…`) và chỉ quay về khi người dùng đồng ý.
 6. **Báo lại:** đã lên bản nào, có gì mới, xung đột nào được xử lý ra sao, nhánh sao lưu tên gì.
 
 Repo con trong `OS Staff`, `OS Projects`, `OS Builder` không tự nâng theo. Muốn nâng thì nhờ Intelligence nâng từng repo theo spec mới.
@@ -109,8 +117,8 @@ Xung đột chỉ xảy ra khi bản phát hành và người dùng cùng sửa 
 
 | Nhóm | File | Khi xung đột |
 | --- | --- | --- |
-| Của người dùng | `USER.md`, `01-inbox/`, `02-daily/`, `03-work/`, `04-projects/`, `05-decisions/`, `06-meetings/`, `07-wiki/`, `10-context/`, `12-raw/`, `log.md`, `11-factory/catalog.md` | Giữ bản của người dùng |
-| Của hệ thống | `AGENTS.md`, `CLAUDE.md`, `LEARNING.md`, `IDENTITY.md`, `SOUL.md`, `INSTALL.md`, `README.md`, `CHANGELOG.md`, `VERSION`, `skills-lock.json`, `11-factory/specs/`, `11-factory/*-runtime/`, `11-factory/release.md`, `.agents/skills/`, `.claude/`, `.omp/hooks/` | Lấy bản mới; đoạn người dùng tự thêm còn hợp thì gắn lại, rồi báo người dùng đã gắn lại những gì |
+| Của người dùng | `USER.md`, `01-inbox/`, `02-daily/`, `03-work/` (trừ `03-work/ORCHESTRATION.md`), `04-projects/`, `05-decisions/`, `06-meetings/`, `07-wiki/`, `10-context/`, `12-raw/`, `log.md`, `11-factory/catalog.md` | Giữ bản của người dùng |
+| Của hệ thống | `AGENTS.md`, `CLAUDE.md`, `LEARNING.md`, `IDENTITY.md`, `SOUL.md`, `INSTALL.md`, `README.md`, `CHANGELOG.md`, `VERSION`, `skills-lock.json`, `03-work/ORCHESTRATION.md`, `11-factory/specs/`, `11-factory/*-runtime/`, `11-factory/agy-bridge/`, `11-factory/flyaios-team-lead-guide.md`, `11-factory/release.md`, `.agents/skills/`, `.claude/`, `.omp/hooks/` | Lấy bản mới; đoạn người dùng tự thêm còn hợp thì gắn lại, rồi báo người dùng đã gắn lại những gì |
 | Trộn | `11-factory/registry.md`, `11-factory/index.md`, `index.md`, `08-playbook/`, `09-knowledge/`, `.omp/freshness.json` | Phần contract hoặc hệ thống lấy bản mới; dòng instance, ghi chú và nội dung người dùng thêm giữ nguyên. Không chắc thì lập bảng so sánh hai bản và hỏi |
 
 File không có trong bảng: coi như file trộn.

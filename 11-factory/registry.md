@@ -1,6 +1,6 @@
 # FlyAIOS Registry
 
-- Ship release: V2.0.0.
+- Ship release: V2.1.0.
 - Root convention: sibling `OS Intelligence`, non-Git containers `OS Staff`/`OS Projects`/`OS Builder`, mỗi repo con là standalone repository.
 - Trạng thái là quan sát gần nhất; kiểm tra repo thật trước khi khẳng định hiện tại.
 
@@ -8,10 +8,10 @@
 
 | Component | Version | Source | Status |
 | --- | --- | --- | --- |
-| Intelligence | V0.2.3 | [[11-factory/specs/os-intelligence-starter-spec]] | Clean starter; hook `freshness` cài sẵn qua `.omp/hooks/pre/freshness.ts`, `.omp/freshness.json` chưa có tên cần theo dõi |
-| Staff | V0.2.16 | [[11-factory/specs/os-staff-starter-spec]] | Factory-ready; chưa có instance |
-| Projects | V0.2.3 | [[11-factory/specs/os-projects-starter-spec]] | Factory-ready; chưa có instance |
-| Builder App | V0.2.2 | [[11-factory/specs/os-builder-app-starter-spec]] | Factory-ready; chưa có instance; cần Node ≥ 24.22.1 và REA đúng version theo spec |
+| Intelligence | V0.2.3 | [[11-factory/specs/os-intelligence-starter-spec]] | Clean starter; hook `freshness` và `builder-boundary` cài sẵn, `.omp/freshness.json` chưa có tên cần theo dõi; có cầu nối tùy chọn `11-factory/agy-bridge/` cho `agy` |
+| Staff | V0.2.19 | [[11-factory/specs/os-staff-starter-spec]] | Factory-ready; chưa có instance |
+| Projects | V0.2.7 | [[11-factory/specs/os-projects-starter-spec]] | Factory-ready; chưa có instance |
+| Builder App | V0.2.3 | [[11-factory/specs/os-builder-app-starter-spec]] | Factory-ready; chưa có instance; cần Node ≥ 24.22.1 và REA đúng version theo spec |
 
 ## Instances
 

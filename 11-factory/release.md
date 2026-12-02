@@ -1,12 +1,12 @@
 # FlyAIOS Release
 
-- Source version: V2.0.0
-- Updated: 2026-11-24
-- Distribution status: phát hành công khai từ tag `v2.0.0` tại https://github.com/Chudien-2923/flyaios
+- Source version: V2.1.0
+- Updated: 2026-12-02
+- Distribution status: bản chuẩn bị local cho V2.1.0 (chưa phát hành công khai; bản công khai gần nhất là tag `v2.0.0` tại https://github.com/Chudien-2923/flyaios)
 - Intelligence contract: V0.2.3
-- Staff contract: V0.2.16
-- Projects contract: V0.2.3
-- Builder App contract: V0.2.2
+- Staff contract: V0.2.19
+- Projects contract: V0.2.7
+- Builder App contract: V0.2.3
 
 ## Mục đích
 
@@ -52,18 +52,32 @@ Version Ship độc lập với version bốn component. Một release phải gh
 - Gốc repo là nội dung `OS Intelligence`: starter files, `README.md`, `INSTALL.md`, `CHANGELOG.md`, `VERSION`, `.gitignore`. Không có folder `OS Staff`, `OS Projects`, `OS Builder` hay `.gitkeep` trong repo.
 - Agent cài theo `INSTALL.md` vào `<folder chứa>/OS Intelligence` và tạo ba container `OS Staff`, `OS Projects`, `OS Builder` bên cạnh; chạy lại cài đặt trên folder đã cài thì chuyển sang cập nhật, không ghi đè.
 - `.gitignore` loại sổ `.omp/state/`, plugin cài trên máy `.omp/plugins/` và `.superpowers/`.
-- Intelligence có mandatory starter, clean USER/context/work/wiki/registry, danh bạ rỗng và hook `freshness` cài qua `.omp/hooks/pre/freshness.ts`.
-- Chín canonical Skills (`skill-creator`, `pre-compact`, `close`, `repo-reconcile`, ba Worktree Sync Skills, `io-map`, `learn`) cùng Claude adapters resolve về đúng realpath.
+- Intelligence có mandatory starter, clean USER/context/work/wiki/registry, danh bạ rỗng, hook `freshness` + `builder-boundary` cài sẵn và cầu nối tùy chọn `11-factory/agy-bridge/` cho Antigravity CLI (`agy`).
+- Mười canonical Skills (`skill-creator`, `pre-compact`, `close`, `repo-reconcile`, ba Worktree Sync Skills, `io-map`, `learn`, `vibe-coding`) cùng Claude adapters resolve về đúng realpath.
 - `bun test 11-factory` pass từ root `OS Intelligence`.
 - Prompt tạo Staff/Project/app route đúng spec, target sibling container, file vận hành bắt buộc và standalone Git boundary.
 - Fresh Intelligence session và Staff/Project first-use session hiển thị đúng JSONL path cùng exact resume command khi runtime hỗ trợ; resume command tải lại đúng thread.
 - Không có private names, brand data, machine-specific absolute paths, runtime IDs hoặc production artifacts.
+
+## Nâng cấp từ V2.0.0 lên V2.1.0
+
+V2.1.0 là minor release tương thích ngược, giữ nguyên bố cục V2.0.0 (`OS Intelligence` là gốc repo, 3 container `OS Staff`/`OS Projects`/`OS Builder` nằm bên cạnh). Từ bản V2.0.0, người dùng mở Agent trong `OS Intelligence` và nói **"Cập nhật FlyAIOS"** theo mục "Cập nhật" trong [INSTALL.md](../INSTALL.md#cập-nhật). Các repo con trong `OS Staff/`, `OS Projects/`, `OS Builder/` không tự nâng theo; nâng từng repo khi có nhu cầu theo spec mới.
 
 ## Nâng cấp lên V2.0.0
 
 V2.0.0 đổi tên thành FlyAIOS và đổi bố cục: gốc repo giờ chính là `OS Intelligence`. Không có đường nâng tại chỗ từ V1.0.0 trở về trước: cài mới vào một folder khác theo `INSTALL.md`. Cập nhật từ V2.0.0 trở đi làm theo mục "Cập nhật" trong `INSTALL.md`.
 
 ## Upgrade history
+
+### V2.1.0
+
+- Nâng component matrix: Intelligence V0.2.3, **Staff V0.2.19** (từ V0.2.16), **Projects V0.2.7** (từ V0.2.3), **Builder App V0.2.3** (từ V0.2.2).
+- **Staff V0.2.18–V0.2.19:** giao bài học chủ đề theo dòng đúng lúc với `khi:` và `scripts/recall.mjs` v0.3.1 (`learning-loop.ts` v0.3.1); bóc vỏ bao Orca lượt 1 & 2+, cô lập `/chot` và `jobs/` theo Project ID/slug; `learn.ts` v0.2.10 hỗ trợ Coordinator (Team Lead / OS Intelligence) tự chủ chốt bài học & đúc Skill theo 4 hàng rào và ngoại lệ commit local hẹp cho riêng vòng học (tuyệt đối không push).
+- **Projects V0.2.5–V0.2.7:** Team Lead tra danh bạ `OS Staff` spawn đúng Staff tại workspace Staff, nối mạch bằng `orca orchestration send --to dispatch:<id>` (thay `worker-retain` đã bỏ), khép vòng học chủ động theo 4 hàng rào, và điều phối app Builder bằng Skill `vibe-coding` + hook `builder-boundary`.
+- **Builder App V0.2.3:** chuẩn hóa quy trình VibeCoding thành Skill `vibe-coding` 3 cấp (Sửa nhỏ / Gọn / Đầy đủ) và 4 file chuẩn trong repo app (`docs/PRD.md`, `IMPLEMENTATION_PLAN.md`, `docs/opendesign/MASTER_PROMPT.md`, `TEST_PLAN.md`), hỗ trợ cả người dùng trực tiếp vibe coding lẫn điều phối qua Orca; `create-app.ts` v0.2.3 tự copy Skill `vibe-coding`.
+- **Intelligence & trải nghiệm chung:** thêm cầu nối tùy chọn `11-factory/agy-bridge/` cho Antigravity CLI (`agy`) dùng lại hook/Skill/plugin/MCP của OMP; thêm bản hướng dẫn sạch `11-factory/flyaios-team-lead-guide.md`; thêm kinh nghiệm nghiệm thu output sáng tạo `09-knowledge/creative-output-acceptance.md`; cập nhật `io-map` và `session-ledger` v0.1.3; sửa bảng chủ sở hữu file trong `INSTALL.md` để tách `03-work/ORCHESTRATION.md` về nhóm `Của hệ thống`.
+- **Không đóng gói trong Ship V2.1.0:** tích hợp bảng việc Jira (Staff V0.2.17 / Projects V0.2.4) để giữ phân phối sạch và không phụ thuộc cấu hình ngoài.
+- **Kiểm chứng:** sẽ điền kết quả kiểm chứng thực tế sau vòng xác minh V2.1.0.
 
 ### V2.0.0
 
