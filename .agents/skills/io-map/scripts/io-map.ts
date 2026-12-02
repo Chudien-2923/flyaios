@@ -16,9 +16,11 @@ export const SECTION = "Bản đồ Input/Output";
 export type OutputState = "chốt" | "chờ duyệt" | "chưa";
 export type RunState = "chưa chạy" | "đang chạy" | "xong" | "kẹt";
 export interface Input { text: string; missing: boolean }
+/** Thành phần của một Output nhiều phần (tùy chọn, khối `Thành phần <mã>:`). */
+export interface Part { id: string; name: string; desc: string }
 export interface Row {
   id: string; output: string; deliverable: string; inputs: Input[]; done: string;
-  outputState: OutputState; run: RunState; link: string;
+  outputState: OutputState; run: RunState; link: string; parts: Part[];
 }
 export interface Group { name: string; note: string; rows: Row[] }
 export interface MapData {
@@ -87,6 +89,22 @@ function splitCells(line: string): string[] {
   return cells.map((c) => c.replace(/\\\|/g, "|").trim());
 }
 
+/** Mã an toàn cho id phần tử Excalidraw. */
+const safeId = (s: string) => s.replace(/[^\p{L}\p{N}_-]+/gu, "_");
+
+const PARTS_HEAD = /^thành phần\s+(\S+)\s*:$/i;
+
+/** `- D1 · Cách dùng — mô tả`; phần `— mô tả` không bắt buộc. */
+export function parsePart(line: string): Part | null {
+  const s = plain(line.replace(/^\s*-\s+/, ""));
+  const [label, ...rest] = s.split(/\s+[—–]\s+/);
+  const dot = label.indexOf("·");
+  if (dot < 0) return null;
+  const id = label.slice(0, dot).trim(), name = label.slice(dot + 1).trim();
+  if (!id || !name) return null;
+  return { id, name, desc: rest.join(" — ").trim() };
+}
+
 export function parseMap(md: string): MapData {
   const lines = md.normalize("NFC").split("\n");
   const start = lines.findIndex((l) => /^##\s+/.test(l) && norm(l.replace(/^##\s+/, "")) === norm(SECTION));
@@ -99,15 +117,34 @@ export function parseMap(md: string): MapData {
   let group: Group | null = null;
   let header: ((typeof COLUMNS)[string] | undefined)[] | null = null;
   let inWaiting = false;
+  // Khối thành phần đang đọc; số dòng giữ để báo lỗi đúng chỗ.
+  type PartBlock = { target: string; line: number; items: (Part & { line: number })[] };
+  let parts: PartBlock | null = null;
+  const partBlocks: PartBlock[] = [];
 
   const field = (l: string, name: string) => {
     const m = l.match(new RegExp(`^-\\s*${name}\\s*:\\s*(.*)$`, "i"));
     return m ? plain(m[1]) : null;
   };
 
-  for (const raw of body) {
+  for (const [idx, raw] of body.entries()) {
     const l = raw.trimEnd();
+    const lineNo = start + 2 + idx;
+    if (parts) {
+      if (/^\s*-\s+/.test(l)) {
+        const p = parsePart(l);
+        if (!p) throw new Error(`dòng ${lineNo}: thành phần cần dạng "- <mã con> · <tên> — <mô tả>": ${l.trim()}`);
+        parts.items.push({ ...p, line: lineNo });
+        continue;
+      }
+      parts = null;
+    }
     if (/^\s*<!--/.test(l)) continue;
+    const head = plain(l).match(PARTS_HEAD);
+    if (head) {
+      parts = { target: head[1].trim(), line: lineNo, items: [] };
+      partBlocks.push(parts); header = null; inWaiting = false; continue;
+    }
     if (/^###\s+/.test(l)) {
       group = { name: plain(l.replace(/^###\s+/, "")), note: "", rows: [] };
       data.groups.push(group); header = null; inWaiting = false; continue;
@@ -119,7 +156,7 @@ export function parseMap(md: string): MapData {
       if (!header) { header = cells.map((c) => COLUMNS[norm(plain(c))]); continue; }
       if (!group) { group = { name: data.title || "Hạng mục", note: "", rows: [] }; data.groups.push(group); }
       const row: Row = { id: "", output: "", deliverable: "", inputs: [], done: "",
-        outputState: "chưa", run: "chưa chạy", link: "" };
+        outputState: "chưa", run: "chưa chạy", link: "", parts: [] };
       cells.forEach((c, i) => {
         const key = header![i];
         if (!key) return;
@@ -151,12 +188,21 @@ export function parseMap(md: string): MapData {
     if (group && !group.note && l.trim() && !l.trim().startsWith("-")) group.note = plain(l);
   }
 
-  const ids = new Set<string>();
+  const rows = new Map<string, Row>();
   for (const g of data.groups) for (const r of g.rows) {
-    if (ids.has(r.id)) throw new Error(`trùng mã hạng mục "${r.id}"`);
-    ids.add(r.id);
+    if (rows.has(r.id)) throw new Error(`trùng mã hạng mục "${r.id}"`);
+    rows.set(r.id, r);
   }
-  if (!ids.size) throw new Error(`mục "## ${SECTION}" chưa có bảng hạng mục`);
+  if (!rows.size) throw new Error(`mục "## ${SECTION}" chưa có bảng hạng mục`);
+  for (const b of partBlocks) {
+    const row = rows.get(b.target);
+    if (!row) throw new Error(`dòng ${b.line}: "Thành phần ${b.target}:" trỏ tới mã không có trong bảng hạng mục`);
+    for (const { line, ...p } of b.items) {
+      if (row.parts.some((q) => safeId(q.id) === safeId(p.id)))
+        throw new Error(`dòng ${line}: trùng mã thành phần "${p.id}" của hạng mục ${row.id}`);
+      row.parts.push(p);
+    }
+  }
   return data;
 }
 
@@ -242,7 +288,7 @@ export function buildElements(data: MapData, opts: { date: string; source: strin
     for (const b of [o.start, o.end]) if (b) b.boundElements.push({ type: "arrow", id });
     return a;
   };
-  /** Các dòng chữ bên trái chụm vào ô đích bằng mũi tên cong, như mẫu người dùng vẽ. */
+  /** Các dòng chữ bên trái chụm vào ô đích bằng mũi tên cong. */
   const fanIn = (prefix: string, items: { text: string; red?: boolean }[], left: number, target: El) => {
     const cy = target.y + target.height / 2;
     const step = 44, first = cy - (step * (items.length - 1)) / 2;
@@ -328,20 +374,29 @@ export function buildElements(data: MapData, opts: { date: string; source: strin
   const outTitle = (r: Row) => wrap(`${r.id} · ${r.output}`, 40);
   const outDetail = (r: Row) => (r.deliverable ? wrap(r.deliverable, 46) : "");
   const outW = Math.max(240, ...allRows.map((r) => Math.max(textW(outTitle(r)), textW(outDetail(r) || " ", 16)) + 34));
-  const G_X = -40, G_PAD = 30, G_W = outX + outW + G_PAD - G_X;
+  // Thành phần (tùy chọn): cột chữ bên phải Output, mỗi thành phần một mũi tên cong toả ra từ Output.
+  const partTitle = (p: Part) => wrap(`${p.id} · ${p.name}`, 40);
+  const partDetail = (p: Part) => (p.desc ? wrap(p.desc, 46) : "");
+  const partH = (p: Part) => textH(partTitle(p)) + (partDetail(p) ? textH(partDetail(p), 16) + 4 : 0);
+  const PART_GAP = 18;
+  const partsH = (r: Row) => r.parts.reduce((a, p) => a + partH(p), 0) + Math.max(0, r.parts.length - 1) * PART_GAP;
+  const allParts = allRows.flatMap((r) => r.parts);
+  const PART_X = outX + outW + 120;
+  const partW = Math.max(0, ...allParts.map((p) => Math.max(textW(partTitle(p)), textW(partDetail(p) || " ", 16)) + 34));
+  const G_X = -40, G_PAD = 30, G_W = (allParts.length ? PART_X + partW : outX + outW) + G_PAD - G_X;
 
   data.groups.forEach((g, gi) => {
     const head = g.note ? `${g.name}\n${g.note}` : g.name;
     const headH = textH(wrap(head, 90), 24);
     const rowsH = g.rows.map((r) => Math.max(BOX_H, r.inputs.length * 44,
-      textH(outTitle(r)) + (outDetail(r) ? textH(outDetail(r), 16) + 4 : 0)));
+      textH(outTitle(r)) + (outDetail(r) ? textH(outDetail(r), 16) + 4 : 0), partsH(r)));
     const gH = G_PAD + headH + 40 + rowsH.reduce((a, b) => a + b, 0) + (g.rows.length - 1) * 70 + G_PAD;
     base(`grp-${gi}`, "rectangle", G_X, y, G_W, gH,
       { strokeColor: GREY, backgroundColor: "#f8f9fa", strokeStyle: "dashed", roundness: { type: 3 } });
     text(`grp-${gi}-t`, G_X + G_PAD, y + G_PAD, wrap(head, 90), { fontSize: 24, strokeColor: "#495057" });
     let ry = y + G_PAD + headH + 40;
     g.rows.forEach((r, ri) => {
-      const rid = r.id.replace(/[^\p{L}\p{N}_-]+/gu, "_"), h = rowsH[ri];
+      const rid = safeId(r.id), h = rowsH[ri];
       const top = ry + (h - BOX_H) / 2, cy = top + BOX_H / 2;
       const agent = box(`box-${rid}`, BOX_X, top, BOX_W, BOX_H, "AI Agent", { backgroundColor: RUN_COLORS[r.run] });
       fanIn(`in-${rid}`, r.inputs.map((i, k) => ({ text: inLines(r)[k], red: i.missing })), 0, agent);
@@ -354,6 +409,20 @@ export function buildElements(data: MapData, opts: { date: string; source: strin
         { backgroundColor: OUTPUT_COLORS[r.outputState], roundness: { type: 3 } });
       text(`out-${rid}`, outX + 30, ty, t, r.link ? { link: r.link, strokeColor: "#1971c2" } : {});
       if (d) text(`out-${rid}-d`, outX + 30, ty + textH(t) + 4, d, { fontSize: 16, strokeColor: GREY });
+      if (r.parts.length) {
+        const sx = outX + 30 + Math.max(textW(t), d ? textW(d, 16) : 0) + 14;
+        let py = cy - partsH(r) / 2;
+        for (const p of r.parts) {
+          const pid = `comp-${rid}-${safeId(p.id)}`, pt = partTitle(p), pd = partDetail(p);
+          const ly = py + (FS * LH) / 2;   // giữa dòng đầu của nhãn thành phần
+          // Vồng nhẹ: nhánh lên/xuống tới ngang nhãn rồi đi vào, không móc ngược như mũi tên input.
+          arrow(`${pid}-arr`, [sx, cy + (ly - cy) * 0.15], [PART_X - 10, ly],
+            { bow: ly < cy - 1 ? -6 : ly > cy + 1 ? 6 : 0 });
+          text(pid, PART_X, py, pt);
+          if (pd) text(`${pid}-d`, PART_X, py + textH(pt) + 4, pd, { fontSize: 16, strokeColor: GREY });
+          py += partH(p) + PART_GAP;
+        }
+      }
       ry += h + 70;
     });
     y += gH + 70;
@@ -384,16 +453,25 @@ export function merge(els: El[], old: Partial<Doc> | null): MergeResult {
     files = old.files ?? {};
     const alive = (old.elements ?? []).filter((e) => !e.isDeleted);
     const aliveIds = new Set(alive.map((e) => e.id));
+    // Danh sách id lần sinh trước. Excalidraw chép cả customData khi người dùng nhân bản (Alt-kéo, copy/paste),
+    // nên phần tử mang dấu io-map mà id lạ là nét người dùng vẽ. Bản đồ cũ chưa có danh sách: coi mọi dấu là của io-map.
+    const prevIds = alive.find((e) => e.id === "title")?.customData?.ids;
+    const prev = prevIds ? new Set(prevIds) : null;
     for (const e of alive) {
       const gen = e.customData?.gen;
-      if (gen === undefined) { if (!ours.has(e.id)) kept.push(e); continue; }
+      if (gen === undefined || (prev && !prev.has(e.id))) {
+        if (ours.has(e.id)) continue;
+        if (gen === undefined) { kept.push(e); continue; }
+        const { gen: _gen, ids: _ids, ...rest } = e.customData!;
+        kept.push({ ...e, customData: Object.keys(rest).length ? rest : undefined });
+        continue;
+      }
       // So theo giá trị: bản đồ dựng bằng script Python cũ ghi dấu kiểm có dấu cách sau dấu phẩy.
       let stored = gen;
       try { stored = JSON.stringify(JSON.parse(gen)); } catch { /* dấu kiểm hỏng: so nguyên chuỗi */ }
       if (fingerprint(e) !== stored) edited.push(`người dùng sửa: ${e.id} (${e.type}${e.text ? `: ${JSON.stringify(e.text)}` : ""})  ${gen} → ${fingerprint(e)}`);
     }
-    const title = alive.find((e) => e.id === "title");
-    for (const id of title?.customData?.ids ?? [])
+    for (const id of prevIds ?? [])
       if (!aliveIds.has(id)) edited.push(`người dùng xóa: ${id}`);
   }
   return {
@@ -432,7 +510,7 @@ export function run(argv: string[]): number {
     console.log(`${data.groups.length} hạng mục lớn, ${rows.length} hạng mục; mục tiêu ${data.goalPending ? "chưa chốt" : "đã chốt"}; chờ người dùng ${data.waiting.length}`);
     for (const r of rows) {
       const miss = r.inputs.filter((i) => i.missing).map((i) => i.text);
-      console.log(`  ${r.id}: Output ${r.outputState}, thực thi ${r.run}${miss.length ? `, thiếu: ${miss.join("; ")}` : ""}${r.done ? "" : ", chưa có tiêu chí xong"}`);
+      console.log(`  ${r.id}: Output ${r.outputState}, thực thi ${r.run}${r.parts.length ? `, ${r.parts.length} thành phần` : ""}${miss.length ? `, thiếu: ${miss.join("; ")}` : ""}${r.done ? "" : ", chưa có tiêu chí xong"}`);
     }
     return 0;
   }

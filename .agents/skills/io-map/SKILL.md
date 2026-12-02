@@ -113,6 +113,26 @@ Nghiên cứu đối thủ (A → B → C) rồi chốt bảng cho kênh mình (
 - **Link**: URL (Sheets, Figma) hoặc đường dẫn tới giao phẩm thật. Khi có link, bấm vào chữ Output trên bản đồ sẽ mở giao phẩm.
 - `Chờ người dùng:` liệt kê câu hỏi đang chờ. Bản đồ hiện 3 câu đầu, phần còn lại ghi "… và N câu nữa".
 
+### Thành phần của Output (tùy chọn)
+
+Khi một Output là file nhiều phần (ví dụ sổ tay Markdown nhiều mục), người dùng có thể muốn bám từng phần trên bản đồ lúc chốt spec và lúc làm. **Chỉ thêm khi người dùng yêu cầu cho Output đó**; không tự thêm cho mọi Output, vì bản đồ dày chữ làm mất toàn cảnh. Không có khối này thì bản đồ giữ nguyên như cũ.
+
+Đặt khối ngay dưới bảng của hạng mục lớn chứa Output, mỗi Output một khối, cách bảng một dòng trống:
+
+```markdown
+| D | Sổ tay Kiểu bài → Hình → Vì sao | Markdown outputs/kieu-bai-va-hinh.md | … | | chưa | chưa chạy | |
+
+Thành phần D:
+- D1 · Cách dùng — các bước đi từ một dòng plan tới đề xuất hình
+- D2 · Bảng tra nhanh — Pillar + chữ trong Detail Content → kiểu bài
+- D3 · Mục từng kiểu bài
+```
+
+- `Thành phần <mã>:` phải trỏ tới mã có trong bảng; mã lạ thì script báo lỗi kèm số dòng.
+- Mỗi dòng `- <mã con> · <tên> — <mô tả ngắn>`; phần `— mô tả` không bắt buộc. Khối kết thúc ở dòng đầu tiên không bắt đầu bằng `-`.
+- Trên bản đồ: từ nhãn Output toả ra mỗi thành phần một mũi tên cong tới nhãn `D1 · Cách dùng`, mô tả xám nhỏ bên dưới. Hàng cao lên theo số thành phần, khung nhóm rộng ra chứa cột thành phần.
+- Người dùng đổi, thêm, bỏ thành phần thì sửa khối này rồi chạy lại io-map, như mọi thay đổi khác.
+
 ## 4. Chạy và cập nhật
 
 ```bash
@@ -138,7 +158,7 @@ Muốn kiểm hình trước khi báo xong:
 
 ## 5. Khi người dùng sửa trên canvas
 
-- Phần người dùng vẽ thêm (ghi chú, hình, mũi tên) luôn được giữ.
+- Phần người dùng vẽ thêm (ghi chú, hình, mũi tên) luôn được giữ, kể cả nét người dùng nhân bản (Alt-kéo, copy/paste) từ phần do io-map sinh: script chỉ coi là của mình những id đã sinh ở lần trước.
 - Nếu người dùng sửa hoặc xóa phần do io-map sinh ra, script **dừng, không ghi đè**, và liệt kê từng chỗ. Đọc danh sách đó, đưa thay đổi vào Markdown, báo người dùng một dòng, rồi chạy lại với `--force`.
 - Agent chỉ đọc được bản người dùng đã lưu. Nhắc người dùng bật Orca **Settings → Editor → Auto Save Files**. Nếu tab của người dùng đang lẫn bản cũ, người dùng đóng tab, chọn **Don't Save**, rồi mở lại.
 

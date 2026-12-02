@@ -34,10 +34,11 @@ Test hồi quy: `bun test 11-factory/shared-runtime`.
 - Mục tiêu là gốc: chưa chốt thì ô Mục tiêu hiện đỏ nét đứt.
 - Màu ô `AI Agent` thể hiện thực thi; ô vuông trước Output thể hiện Output đã chốt chưa; input thiếu hiện chữ đỏ, mũi tên nét đứt; ô "Chờ người dùng" liệt kê câu hỏi đang chờ.
 - Bấm vào Output để mở giao phẩm khi có cột `Link`.
+- Thành phần của Output (tùy chọn): khi người dùng yêu cầu bám chi tiết một Output nhiều phần, thêm khối `Thành phần <mã>:` ngay dưới bảng hạng mục để toả mũi tên ra từng mục con.
 - Một nguồn dữ liệu: script đọc thẳng bảng trong Markdown; cập nhật cả khi đổi bước, không chỉ khi có quyết định.
 
 ## Giới hạn đã biết
 
 - Phương pháp mới được chứng minh rõ ở pha làm rõ Output của một workstream; pha thực thi và nghiệm thu cần learner tự kiểm.
 - Ảnh chụp `orca plugin shot` chỉ thấy phần đầu canvas; muốn kiểm phần dưới phải chụp bản sao đã dịch phần tử.
-- Script giữ phần người dùng vẽ thêm và dừng (không ghi đè) khi người dùng sửa phần do script sinh ra.
+- Script giữ phần người dùng vẽ thêm (kể cả nét nhân bản từ phần do script sinh ra) và dừng (không ghi đè) khi người dùng sửa/xóa phần do script sinh ra.

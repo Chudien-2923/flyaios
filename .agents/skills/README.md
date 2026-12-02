@@ -13,6 +13,7 @@
 - `sync-main-with-worktrees` — full local reconciliation hai chiều: completed worktrees → `main` → eligible worktrees còn lại; invocation `/skill:sync-main-with-worktrees`.
 - `io-map` — khung Input/Output kèm bản đồ Excalidraw sống (`tong-quan.excalidraw`); **chỉ bật khi người dùng yêu cầu cho từng việc** (`/skill:io-map` hoặc nói rõ), hoặc việc đã có bản đồ. Script `scripts/io-map.ts` sinh bản đồ từ mục `## Bản đồ Input/Output` của WORK/WORKSTREAM/job. **Canonical cho cả hệ:** Factory copy nguyên thư mục sang mọi Staff (`skills/io-map/`) và Project (`.agents/skills/io-map/`); sửa ở đây, chạy `bun test 11-factory/shared-runtime`, rồi copy lại. Playbook: [[08-playbook/input-output-map]].
 - `learn` — chế độ học chỉ kích hoạt bằng `/skill:learn`; dùng learning map, progressive disclosure, source ingest, topic-level compounding và kết thúc bằng Markdown learning outputs cùng một HTML hub.
+- `vibe-coding` — quy trình VibeCoding cho OS Builder (brief → research + brainstorm → PRD → `IMPLEMENTATION_PLAN.md` → UI/UX + Master Prompt OpenDesign → code → `TEST_PLAN.md` → vòng sửa), co giãn theo 3 cấp Sửa nhỏ / Gọn / Đầy đủ và tách rõ vai Builder App Agent ↔ Coordinator. **Canonical cho cả hệ:** Factory copy nguyên thư mục sang mọi repo Builder (`create-app.ts`) và Project (`.agents/skills/vibe-coding/`).
 
 ## Bắt buộc khi tạo Skill
 
